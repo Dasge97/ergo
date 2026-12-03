@@ -23,6 +23,12 @@ export interface EstadoEscritorio {
   mcp: boolean;
 }
 
+export interface EstadoActualizacion {
+  version: string;
+  descargada?: boolean;
+  progreso?: number;
+}
+
 export interface Escritorio {
   esEscritorio: true;
   estado(): Promise<EstadoEscritorio>;
@@ -43,11 +49,13 @@ export interface Escritorio {
     quitar(proyectoId: string): Promise<void>;
     lista(): Promise<{ proyecto_id: string; proyecto: string; ruta: string }[]>;
   };
-  // desde la 1.4.0: una versión nueva de la aplicación ya descargada, y reiniciar para instalarla
+  // desde la 1.4.0: la versión nueva de Ergo que tiene el servidor y cómo va su descarga, e instalarla.
+  // Las 1.4.x solo mandan { version } y solo cuando ya está descargada.
   actualizacion?: {
-    estado(): Promise<{ version: string } | null>;
+    estado(): Promise<EstadoActualizacion | null>;
     instalar(): Promise<void>;
-    alCambiar(fn: (e: { version: string } | null) => void): () => void;
+    alCambiar(fn: (e: EstadoActualizacion | null) => void): () => void;
+    alError?(fn: (mensaje: string) => void): () => void;
   };
 }
 

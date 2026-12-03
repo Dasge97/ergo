@@ -35,6 +35,11 @@ if (origen && location.origin === origen) {
         ipcRenderer.on('actualizacion', oyente);
         return () => ipcRenderer.removeListener('actualizacion', oyente);
       },
+      alError: (fn) => {
+        const oyente = (_e, m) => fn(m);
+        ipcRenderer.on('actualizacion-error', oyente);
+        return () => ipcRenderer.removeListener('actualizacion-error', oyente);
+      },
     },
   });
 }

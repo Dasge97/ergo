@@ -14,4 +14,7 @@ con agente (Claude Code del PC) y un MCP para cualquier sesión de Claude.
 - Acceso con usuario y contraseña, y MCP por HTTPS con token por dispositivo.
 - El contenedor no guarda tokens de terceros: los avisos al móvil los envía un script del servidor.
 - Un cambio de decisión se escribe en PLAN.md en el mismo momento.
+- Ergo es una sola versión: cada publicación sube a la vez `app/web/src/cambios.ts` (entrada nueva arriba) y
+  `escritorio/package.json`, con el mismo número, y publica las dos: primero `deploy/publicar-instalador.sh` y
+  después `deploy/desplegar.sh`. Nunca una versión solo de la web.
 - Ninguna credencial en el repositorio.

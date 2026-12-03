@@ -311,7 +311,7 @@ test('versiones: tras actualizarse, una ventana con lo nuevo que sale hasta cerr
 test('versiones: si el servidor tiene una versión nueva de la web, ofrece recargar', async () => {
   await p.route('**/version.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: '9.9.9' }) }));
   await p.reload();
-  await p.waitForSelector('.franja.urgente >> text=Hay una actualización de Ergo lista');
+  await p.waitForSelector('.franja.urgente >> text=Hay una actualización de Ergo');
   await p.waitForSelector('.barra-estado .actualizar >> text=Actualizar');
   await p.unroute('**/version.json*');
   await p.reload();

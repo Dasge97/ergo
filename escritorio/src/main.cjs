@@ -236,14 +236,23 @@ manejar('carpetas-quitar', (proyectoId) => sesion.api('PUT', `/api/carpetas/${en
 agente.on('evento', (ev) => ventana?.webContents.send('chat-evento', ev));
 
 // ---------- actualizaciones ----------
-// Se descargan solas. Si la ventana está escondida (o minimizada) y el agente no está trabajando, se instalan
-// solas y Ergo vuelve a abrirse escondido junto al reloj. Si estás usándola, la web enseña una franja con
-// «Reiniciar ahora» y la instalación espera a que escondas la ventana.
+// Una sola actualización para todo Ergo: cada versión publica la web y este instalador con el mismo número.
+// - Se busca al arrancar y cada 30 minutos, y se descarga sola.
+// - Con la ventana escondida por el usuario (y el agente sin trabajar), se instala sola y Ergo vuelve a abrirse
+//   escondido junto al reloj.
+// - Si estás usándola, la web enseña «Actualizar». Al pulsarlo, si aún no está descargada se descarga con su
+//   progreso y después se cierra, se instala y se vuelve a abrir a la vista.
 let actualizador = null;
+let disponible = null; // versión nueva que hay en el servidor
+let progreso = 0; // % descargado
 let descargada = null; // { version } de la versión nueva ya descargada
+let instalarAlDescargar = false; // el usuario ha pulsado «Actualizar» antes de que terminara la descarga
 let escondidaPorUsuario = false; // la ventana está escondida o minimizada porque el usuario la ha cerrado
 const INTENTO = () => path.join(app.getPath('userData'), 'intento-actualizacion.json');
 const MARCA_OCULTO = () => path.join(app.getPath('userData'), 'abrir-oculto');
+// Lo que ve la web. `version` está también en las aplicaciones 1.4.x, que solo lo mandaban ya descargada.
+const estadoActualizacion = () => (disponible ? { version: disponible, descargada: !!descargada, progreso } : null);
+const avisarWeb = () => ventana?.webContents.send('actualizacion', estadoActualizacion());
 function buscarActualizaciones(avisarSiNada = false) {
   if (!app.isPackaged) return;
   try {
@@ -254,9 +263,20 @@ function buscarActualizaciones(avisarSiNada = false) {
   actualizador.autoDownload = true;
   actualizador.autoInstallOnAppQuit = true;
   actualizador.removeAllListeners();
+  actualizador.on('update-available', (info) => {
+    disponible = info.version;
+    avisarWeb();
+  });
+  actualizador.on('download-progress', (p) => {
+    progreso = Math.floor(p.percent ?? 0);
+    avisarWeb();
+  });
   actualizador.on('update-downloaded', (info) => {
+    disponible = info.version;
     descargada = { version: info.version };
-    ventana?.webContents.send('actualizacion', descargada);
+    progreso = 100;
+    avisarWeb();
+    if (instalarAlDescargar) return void instalarAhora(false);
     if (!instalarSiEscondida() && (!ventana || !ventana.isVisible())) {
       new Notification({ title: 'Ergo', body: `La versión ${info.version} se instalará en cuanto Ergo esté libre.`, icon: ICONO }).show();
     }
@@ -264,7 +284,11 @@ function buscarActualizaciones(avisarSiNada = false) {
   actualizador.on('update-not-available', () => {
     if (avisarSiNada) new Notification({ title: 'Ergo', body: `Tienes la última versión (${app.getVersion()}).`, icon: ICONO }).show();
   });
-  actualizador.on('error', (e) => avisarSiNada && new Notification({ title: 'Ergo', body: `No se han podido buscar actualizaciones: ${e.message}` }).show());
+  actualizador.on('error', (e) => {
+    instalarAlDescargar = false;
+    ventana?.webContents.send('actualizacion-error', e.message);
+    if (avisarSiNada) new Notification({ title: 'Ergo', body: `No se han podido buscar actualizaciones: ${e.message}` }).show();
+  });
   actualizador.checkForUpdates().catch(() => {});
 }
 // Instala ya la versión descargada. oculto: al volver a abrirse, se queda junto al reloj sin enseñar la ventana.
@@ -300,9 +324,13 @@ function instalarSiEscondida() {
   if (!descargada || agente.ocupado || !escondidaPorUsuario) return false;
   return instalarAhora(true);
 }
-manejar('actualizacion-estado', () => descargada);
+manejar('actualizacion-estado', () => estadoActualizacion());
+// «Actualizar»: instala ya; si aún no está descargada, la descarga y la instala al terminar
 manejar('actualizacion-instalar', () => {
-  if (!instalarAhora(false)) throw new Error('No hay ninguna versión nueva descargada.');
+  if (descargada) return void instalarAhora(false);
+  if (!app.isPackaged) throw new Error('En desarrollo no hay actualizaciones.');
+  instalarAlDescargar = true;
+  buscarActualizaciones();
 });
 
 // ---------- arranque ----------

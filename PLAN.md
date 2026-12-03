@@ -302,12 +302,14 @@ escrito y no está ligado a nada, y el agente escribe sin confirmación.
 
 | Tema | Decisión |
 |---|---|
-| Versión | La de la web, en `app/web/src/cambios.ts`, con lo nuevo de cada versión y la de la aplicación de escritorio que salió con ella. Al publicar se añade una entrada arriba |
-| Web nueva en el servidor | `vite build` escribe `version.json`. La ventana lo mira al arrancar, cada 10 minutos, al volver la conexión y al volver a la ventana. Si estás dentro, una franja bajo la barra de título ofrece «Recargar ahora». Con la ventana escondida se recarga sola |
-| Aplicación de escritorio nueva | Se busca cada hora y se descarga sola. Si estás dentro, la franja ofrece «Reiniciar ahora». Al esconder o minimizar la ventana, si el agente no está trabajando, se instala sola en silencio y Ergo vuelve a abrirse escondido junto al reloj |
-| Aviso tras actualizarse | Una franja dice la versión nueva, con «Ver los cambios», y sigue saliendo hasta que se pulsa «Vale» |
-| Barra de estado | Enseña «Ergo 1.4.0» (y la versión de la aplicación si es otra). Al pulsarla, una ventana pequeña con los cambios de cada versión |
-| Desde la 1.3.0 | La aplicación 1.3.0 todavía instala la 1.4.0 a la antigua: aviso de Windows y se instala al salir. Desde la 1.4.0, con la franja y sola |
+| Una sola versión | Ergo es una sola cosa: la web (`app/web/src/cambios.ts`) y la aplicación de escritorio (`escritorio/package.json`) llevan siempre el mismo número. Cada versión publica las dos. `deploy/desplegar.sh` y `deploy/publicar-instalador.sh` no publican si no coinciden. Primero el instalador y después el servidor |
+| Registro de cambios | `app/web/src/cambios.ts`: una entrada arriba por versión. `vite build` escribe `version.json` |
+| Aviso | La ventana compara la versión del servidor con la suya y con la de la aplicación. Si hay una nueva: franja naranja «Hay una actualización de Ergo» con «Actualizar», y «Actualizar» en la barra de estado. No se quitan hasta actualizar. Sin números en el aviso |
+| Actualizar | Si la aplicación es más vieja, la descarga (enseña el %), se cierra, se instala y se abre a la vista. Si solo la ventana es más vieja, recarga. Con la ventana escondida se hace solo: la aplicación se instala y vuelve a abrirse escondida |
+| Seguridad | Solo se instala sola si el usuario escondió la ventana (no al arrancar). Tras dos intentos fallidos con la misma versión deja de insistir |
+| Tras actualizarse | Ventana pequeña en medio con lo nuevo de esa versión. Sale cada vez que se abre Ergo hasta que se cierra |
+| Barra de estado | Un solo número, «Ergo 1.5.0». Al pulsarlo, la lista de cambios de cada versión |
+| Antes de la 1.5.0 | La 1.3.0 instala al salir desde el icono. La 1.4.x solo instala lo ya descargado: si no lo está, «Buscar actualizaciones» en el icono junto al reloj |
 
 ## Puntos abiertos
 

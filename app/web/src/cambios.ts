@@ -13,6 +13,16 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '1.5.0',
+    fecha: '2026-12-03',
+    app: '1.5.0',
+    cambios: [
+      'Una sola actualización para todo Ergo: la ventana y la aplicación llevan siempre el mismo número.',
+      'Si hay una versión nueva sale «Actualizar». Al pulsarlo, Ergo la descarga, enseña cuánto lleva, se cierra y se abre ya actualizado.',
+      'Ya no sale «Descargando» por su cuenta.',
+    ],
+  },
+  {
     version: '1.4.3',
     fecha: '2026-12-03',
     cambios: [
