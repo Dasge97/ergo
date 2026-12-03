@@ -1,21 +1,35 @@
-// Actualizaciones de Ergo, vistas desde la ventana.
-// - Web: si el servidor tiene otra versión (version.json), una franja ofrece recargar. Con la ventana escondida
-//   se recarga sola.
-// - Aplicación de escritorio: la descarga y la instala el proceso de Electron (main.cjs). Si estás usándola, la
-//   franja ofrece reiniciar; con la ventana escondida se instala sola.
-// - Tras actualizarse, una franja dice que se usa una versión nueva hasta que se pulsa «Vale».
+// Actualizaciones de Ergo, vistas desde la ventana. Como en VS Code: un solo número de versión y, si hay una
+// versión nueva, un botón «Actualizar» que no se quita hasta actualizar.
+// - Web nueva en el servidor (version.json): «Actualizar» recarga. Con la ventana escondida se recarga sola.
+// - Aplicación de escritorio nueva: la descarga el proceso de Electron (main.cjs). «Actualizar» la cierra, la
+//   instala y la vuelve a abrir. Con la ventana escondida se instala sola.
+// - Cada instalador nuevo lleva la misma versión que la web de ese momento: el número siempre cuadra.
+// - Tras actualizarse, una franja dice la versión nueva hasta que se pulsa «Vale».
 // - La versión va en la barra de estado; al pulsarla se abre la lista de cambios (cambios.ts).
-import { el, boton, dialogo, aviso } from './ui';
-import { alCambiarConexion } from './api';
+import { el, boton, dialogo, aviso, vaciar } from './ui';
+import { get, alCambiarConexion } from './api';
 import { escritorio } from './escritorio';
 import { CAMBIOS, VERSION } from './cambios';
 import { fechaLarga } from './fechas';
 
 const VISTA = 'version-vista';
-const VISTA_APP = 'version-app-vista';
 let zona: HTMLElement;
+let barra: HTMLElement;
 const franjas = new Map<string, HTMLElement>();
 let versionApp: string | null = null;
+// versión nueva lista para instalar: de la web (recargar) o de la aplicación (reiniciar)
+let webNueva: string | null = null;
+let appNueva: string | null = null;
+// hay un instalador más nuevo que la aplicación y aún se está descargando
+let appDescargando: string | null = null;
+
+// 1.4.10 > 1.4.9
+export function mayor(a: string, b: string) {
+  const x = a.split('.').map(Number);
+  const y = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  return false;
+}
 
 function ponerFranja(clave: string, contenido: HTMLElement | null) {
   franjas.get(clave)?.remove();
@@ -25,46 +39,59 @@ function ponerFranja(clave: string, contenido: HTMLElement | null) {
     zona.append(contenido);
   }
 }
-const franja = (texto: string, ...botones: HTMLElement[]) =>
-  el('div', { clase: 'franja', role: 'status' }, el('span', { clase: 't' }, texto), ...botones);
+// tipo: 'urgente' (hay que actualizar, naranja) o 'info' (ya actualizado, verde azulado)
+const franja = (tipo: 'urgente' | 'info', texto: string, ...botones: HTMLElement[]) =>
+  el('div', { clase: `franja ${tipo}`, role: 'status' }, el('span', { clase: 't' }, texto), ...botones);
 
 // Ventana pequeña con los cambios de cada versión
 export function verCambios() {
-  const d = dialogo('Novedades de Ergo', `Estás usando la versión ${VERSION}${versionApp ? `, con la aplicación de escritorio ${versionApp}` : ''}.`, { estrecho: true });
+  const d = dialogo('Novedades de Ergo', `Estás usando Ergo ${VERSION}.`, { estrecho: true });
   d.cuerpo.append(el('div', { clase: 'lista-cambios' }, CAMBIOS.map((v) =>
     el('section', null,
       el('h3', null, `Versión ${v.version}`, el('span', { clase: 'fecha' }, fechaLarga(v.fecha))),
-      v.app ? el('div', { clase: 'app' }, `Aplicación de escritorio ${v.app}`) : null,
       el('ul', null, v.cambios.map((c) => el('li', null, c)))))));
   d.pie.append(el('span', { clase: 'izquierda' }), boton('Cerrar', { tipo: 'principal', grande: true, alPulsar: () => d.cerrar() }));
 }
 
-// Texto de la versión para la barra de estado
-export function textoVersion() {
-  return versionApp && versionApp !== VERSION ? `Ergo ${VERSION} · aplicación ${versionApp}` : `Ergo ${VERSION}`;
+// Actualiza ya: con aplicación nueva, se cierra, se instala y se abre; si solo cambia la web, recarga
+async function actualizar() {
+  if (appNueva) {
+    try {
+      await escritorio()!.actualizacion!.instalar();
+    } catch (e: any) {
+      aviso(e.message, 'error');
+    }
+    return;
+  }
+  location.reload();
+}
+
+// Lo que se ve: la franja de arriba y, en la barra de estado, la versión y el botón «Actualizar»
+function pintar() {
+  const nueva = appNueva ?? webNueva;
+  ponerFranja('actualizar', nueva
+    ? franja('urgente', `Hay una versión nueva de Ergo (${nueva}).${appNueva ? ' Ergo se cerrará y se abrirá ya actualizado.' : ''} Si no actualizas ahora, se hará sola cuando escondas la ventana.`,
+      boton('Actualizar', { tipo: 'principal', alPulsar: actualizar }))
+    : null);
+  vaciar(barra,
+    el('button', { type: 'button', clase: 'version', title: 'Ver los cambios de cada versión', on: { click: verCambios } }, `Ergo ${VERSION}`),
+    nueva ? el('button', { type: 'button', clase: 'actualizar', title: `Actualizar a la versión ${nueva}`, on: { click: actualizar } }, `Actualizar a ${nueva}`)
+      : appDescargando ? el('span', { clase: 'descargando' }, `Descargando ${appDescargando}…`) : null);
 }
 
 // ---------- aviso tras actualizarse ----------
 function avisarVersionNueva() {
   const vista = localStorage.getItem(VISTA);
-  const vistaApp = localStorage.getItem(VISTA_APP);
-  const cambioWeb = vista !== VERSION;
-  const cambioApp = !!versionApp && vistaApp !== versionApp;
-  if (!cambioWeb && !cambioApp) return;
-  const texto = vista || vistaApp
-    ? `Ergo se ha actualizado: ahora usas la versión ${VERSION}${cambioApp && versionApp !== VERSION ? ` (aplicación ${versionApp})` : ''}.`
-    : `Estás usando Ergo ${VERSION}.`;
-  ponerFranja('nueva', franja(texto,
+  if (vista === VERSION) return;
+  ponerFranja('nueva', franja('info', vista ? `Ergo se ha actualizado: ahora usas la versión ${VERSION}.` : `Estás usando Ergo ${VERSION}.`,
     boton('Ver los cambios', { tipo: 'secundario', alPulsar: verCambios }),
     boton('Vale', { tipo: 'principal', alPulsar: () => {
       localStorage.setItem(VISTA, VERSION);
-      if (versionApp) localStorage.setItem(VISTA_APP, versionApp);
       ponerFranja('nueva', null);
     } })));
 }
 
 // ---------- versión nueva de la web en el servidor ----------
-let pendienteWeb: string | null = null;
 async function comprobarWeb() {
   let v: string;
   try {
@@ -74,38 +101,38 @@ async function comprobarWeb() {
   } catch {
     return;
   }
-  if (!v || v === VERSION) return;
-  pendienteWeb = v;
-  if (recargarSiEscondida()) return;
-  ponerFranja('web', franja(`Hay una versión nueva de Ergo (${v}). Si no recargas, se cargará sola cuando escondas la ventana.`,
-    boton('Recargar ahora', { tipo: 'principal', alPulsar: () => location.reload() })));
+  if (!v || !mayor(v, VERSION)) return;
+  webNueva = v;
+  if (!recargarSiEscondida()) pintar();
 }
-// Con la ventana escondida no hay nada a medias: se recarga sola (una vez por versión, por si algo falla)
+// Con la ventana escondida no hay nada a medias: se recarga sola (una vez por versión, por si algo falla).
+// Si también hay aplicación nueva, la instala el proceso de escritorio.
 function recargarSiEscondida() {
-  if (!pendienteWeb || !document.hidden || document.querySelector('.velo')) return false;
-  if (sessionStorage.getItem('recargado-para') === pendienteWeb) return false;
-  sessionStorage.setItem('recargado-para', pendienteWeb);
+  if (!webNueva || appNueva || !document.hidden || document.querySelector('.velo')) return false;
+  if (sessionStorage.getItem('recargado-para') === webNueva) return false;
+  sessionStorage.setItem('recargado-para', webNueva);
   location.reload();
   return true;
 }
 
-// ---------- versión nueva de la aplicación de escritorio, ya descargada ----------
-function pintarApp(e: { version: string } | null) {
-  if (!e) return ponerFranja('app', null);
-  ponerFranja('app', franja(`La aplicación de escritorio ${e.version} está descargada. Se instalará sola cuando escondas la ventana.`,
-    boton('Reiniciar ahora', { tipo: 'principal', alPulsar: async () => {
-      try {
-        await escritorio()!.actualizacion!.instalar();
-      } catch (err: any) {
-        aviso(err.message, 'error');
-      }
-    } })));
+// ---------- aplicación de escritorio nueva ----------
+async function comprobarApp() {
+  if (!versionApp || appNueva) return;
+  try {
+    const { ultima } = await get<{ ultima: { version: string } | null }>('/api/descargas');
+    appDescargando = ultima && mayor(ultima.version, versionApp) ? ultima.version : null;
+  } catch {
+    return;
+  }
+  pintar();
 }
 
-export async function montarActualizaciones(contenedor: HTMLElement, alCambiarVersion: () => void) {
-  // la zona siempre está en la ventana (vacía no ocupa nada): si se escondiera, la rejilla de la ventana
-  // perdería una fila y la barra de estado subiría a media pantalla
-  zona = contenedor;
+export async function montarActualizaciones(contenedorFranjas: HTMLElement, contenedorBarra: HTMLElement) {
+  // la zona de franjas siempre está en la ventana (vacía no ocupa nada): si se escondiera, la rejilla de la
+  // ventana perdería una fila y la barra de estado subiría a media pantalla
+  zona = contenedorFranjas;
+  barra = contenedorBarra;
+  pintar();
   const esc = escritorio();
   if (esc) {
     try {
@@ -113,20 +140,25 @@ export async function montarActualizaciones(contenedor: HTMLElement, alCambiarVe
     } catch {
       /* sin la versión de la aplicación */
     }
-    alCambiarVersion();
     // las aplicaciones anteriores a la 1.4.0 no lo tienen
     if (esc.actualizacion) {
-      esc.actualizacion.alCambiar(pintarApp);
-      esc.actualizacion.estado().then(pintarApp).catch(() => {});
+      const alDescargar = (e: { version: string } | null) => {
+        appNueva = e?.version ?? null;
+        if (appNueva) appDescargando = null;
+        pintar();
+      };
+      esc.actualizacion.alCambiar(alDescargar);
+      esc.actualizacion.estado().then(alDescargar).catch(() => {});
     }
+    comprobarApp();
   }
   avisarVersionNueva();
   comprobarWeb();
-  setInterval(comprobarWeb, 10 * 60_000);
+  setInterval(() => (comprobarWeb(), comprobarApp()), 10 * 60_000);
   // tras un despliegue el servidor se reinicia: al volver la conexión se mira enseguida
   let conectadoAntes = true;
   alCambiarConexion((c) => {
-    if (c && !conectadoAntes) setTimeout(comprobarWeb, 1500);
+    if (c && !conectadoAntes) setTimeout(() => (comprobarWeb(), comprobarApp()), 1500);
     conectadoAntes = c;
   });
   document.addEventListener('visibilitychange', () => {

@@ -13,6 +13,17 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '1.4.2',
+    fecha: '2026-12-03',
+    app: '1.4.2',
+    cambios: [
+      'Un solo número de versión, como en VS Code. Si hay una versión nueva, sale el botón «Actualizar» arriba y en la barra de abajo, y no se quita hasta actualizar.',
+      '«Actualizar» recarga Ergo o, si cambia la aplicación, la cierra, la instala y la vuelve a abrir ya actualizada.',
+      'La franja de aviso es más fina y de colores más fuertes.',
+      'Ergo ya no puede cerrarse solo al abrirlo para instalar una versión nueva.',
+    ],
+  },
+  {
     version: '1.4.1',
     fecha: '2026-12-03',
     cambios: ['La barra de abajo ya no sube a media pantalla al pulsar «Vale» en la franja de la versión nueva.'],

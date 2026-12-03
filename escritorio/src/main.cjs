@@ -349,7 +349,7 @@ app.whenReady().then(() => {
   setInterval(() => clasificador.revisar(), 60_000);
   setTimeout(() => clasificador.revisar(), 5_000);
   buscarActualizaciones();
-  setInterval(() => buscarActualizaciones(), 3600_000);
+  setInterval(() => buscarActualizaciones(), 30 * 60_000);
 });
 app.on('window-all-closed', (e) => e.preventDefault());
 app.on('before-quit', () => {

@@ -462,11 +462,23 @@ input.prop-fecha { border: 1px solid var(--t-borde); border-radius: var(--t-radi
 
 /* franjas de aviso bajo la barra de título: versión nueva para recargar o reiniciar, y versión nueva ya en uso */
 .franjas { display: flex; flex-direction: column; }
-.franja { min-height: 34px; display: flex; align-items: center; gap: 8px; padding: 4px 12px; background: var(--t-agente-suave); color: var(--t-texto); border-bottom: 1px solid var(--t-borde); }
-.franja::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--t-agente); flex: none; }
+.franja { min-height: 26px; display: flex; align-items: center; gap: 8px; padding: 2px 12px; color: #fff; font-weight: 500; }
+.franja.urgente { background: #e8590c; }
+.franja.info { background: #0b7a6f; }
 .franja .t { flex: 1; min-width: 0; }
+/* botones sobre el color de la franja: blancos y planos */
+.franja .btn { height: 20px; padding: 0 10px; border: 1px solid #ffffffb0; background: transparent; color: #fff; font-weight: 600; }
+.franja .btn:hover { background: #ffffff26; }
+.franja .btn.principal { background: #fff; border-color: #fff; }
+.franja.urgente .btn.principal { color: #c2410c; }
+.franja.info .btn.principal { color: #0b7a6f; }
+.franja .btn.principal:hover { background: #ffffffe0; }
+.barra-estado .versiones { display: flex; align-items: center; gap: 8px; }
 .barra-estado .version { border: 0; background: none; padding: 0; color: var(--t-texto-sec); font-family: var(--t-mono); font-size: var(--t-fs-mini); cursor: default; }
 .barra-estado .version:hover { color: var(--t-texto); text-decoration: underline; }
+.barra-estado .actualizar { border: 0; border-radius: var(--t-radio); height: 18px; padding: 0 8px; background: #e8590c; color: #fff; font-size: var(--t-fs-mini); font-weight: 600; cursor: default; }
+.barra-estado .actualizar:hover { background: #c2410c; }
+.barra-estado .descargando { font-size: var(--t-fs-mini); color: var(--t-texto-sec); }
 /* ventana con los cambios de cada versión */
 .lista-cambios { display: flex; flex-direction: column; gap: 16px; max-height: 55vh; overflow-y: auto; user-select: text; }
 .lista-cambios h3 { font-size: var(--t-fs-texto); font-weight: 600; display: flex; gap: 8px; align-items: baseline; margin: 0; }

@@ -310,7 +310,8 @@ test('versiones: si el servidor tiene una versión nueva de la web, ofrece recar
   await p.route('**/version.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: '9.9.9' }) }));
   await p.reload();
   await p.waitForSelector('.franja >> text=Hay una versión nueva de Ergo (9.9.9)');
-  await p.waitForSelector('.franja >> text=Recargar ahora');
+  await p.waitForSelector('.franja.urgente >> text=Actualizar');
+  await p.waitForSelector('.barra-estado .actualizar >> text=Actualizar a 9.9.9');
   await p.unroute('**/version.json*');
   await p.reload();
   await p.waitForSelector('.lateral');
