@@ -65,6 +65,9 @@ function crearVentana(mostrar) {
       ventana.hide();
     }
   });
+  // con una versión nueva ya descargada, esconder la ventana la instala
+  ventana.on('hide', () => instalarSiEscondida());
+  ventana.on('minimize', () => instalarSiEscondida());
   // los enlaces de fuera se abren en el navegador
   ventana.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) shell.openExternal(url);
@@ -230,7 +233,12 @@ manejar('carpetas-quitar', (proyectoId) => sesion.api('PUT', `/api/carpetas/${en
 agente.on('evento', (ev) => ventana?.webContents.send('chat-evento', ev));
 
 // ---------- actualizaciones ----------
+// Se descargan solas. Si la ventana está escondida (o minimizada) y el agente no está trabajando, se instalan
+// solas y Ergo vuelve a abrirse escondido junto al reloj. Si estás usándola, la web enseña una franja con
+// «Reiniciar ahora» y la instalación espera a que escondas la ventana.
 let actualizador = null;
+let descargada = null; // { version } de la versión nueva ya descargada
+const MARCA_OCULTO = () => path.join(app.getPath('userData'), 'abrir-oculto');
 function buscarActualizaciones(avisarSiNada = false) {
   if (!app.isPackaged) return;
   try {
@@ -238,10 +246,15 @@ function buscarActualizaciones(avisarSiNada = false) {
   } catch {
     return;
   }
+  actualizador.autoDownload = true;
   actualizador.autoInstallOnAppQuit = true;
   actualizador.removeAllListeners();
   actualizador.on('update-downloaded', (info) => {
-    new Notification({ title: 'Ergo', body: `La versión ${info.version} está lista. Se instalará al cerrar la aplicación.`, icon: ICONO }).show();
+    descargada = { version: info.version };
+    ventana?.webContents.send('actualizacion', descargada);
+    if (!instalarSiEscondida() && (!ventana || !ventana.isVisible())) {
+      new Notification({ title: 'Ergo', body: `La versión ${info.version} se instalará en cuanto Ergo esté libre.`, icon: ICONO }).show();
+    }
   });
   actualizador.on('update-not-available', () => {
     if (avisarSiNada) new Notification({ title: 'Ergo', body: `Tienes la última versión (${app.getVersion()}).`, icon: ICONO }).show();
@@ -249,11 +262,42 @@ function buscarActualizaciones(avisarSiNada = false) {
   actualizador.on('error', (e) => avisarSiNada && new Notification({ title: 'Ergo', body: `No se han podido buscar actualizaciones: ${e.message}` }).show());
   actualizador.checkForUpdates().catch(() => {});
 }
+// Instala ya la versión descargada. oculto: al volver a abrirse, se queda junto al reloj sin enseñar la ventana.
+function instalarAhora(oculto) {
+  if (!descargada || !actualizador) return false;
+  try {
+    if (oculto) fs.writeFileSync(MARCA_OCULTO(), descargada.version);
+  } catch {
+    /* sin la marca, se abrirá con la ventana a la vista */
+  }
+  saliendo = true;
+  agente.parar();
+  // instalación silenciosa y vuelta a abrir al terminar
+  setImmediate(() => actualizador.quitAndInstall(true, true));
+  return true;
+}
+function instalarSiEscondida() {
+  if (!descargada || agente.ocupado) return false;
+  const escondida = !ventana || !ventana.isVisible() || ventana.isMinimized();
+  return escondida ? instalarAhora(true) : false;
+}
+manejar('actualizacion-estado', () => descargada);
+manejar('actualizacion-instalar', () => {
+  if (!instalarAhora(false)) throw new Error('No hay ninguna versión nueva descargada.');
+});
 
 // ---------- arranque ----------
 app.on('second-instance', mostrarVentana);
 app.whenReady().then(() => {
-  const oculto = process.argv.includes('--oculto');
+  // tras instalar sola una versión nueva con la ventana escondida, vuelve a quedarse escondida
+  let trasActualizar = false;
+  try {
+    trasActualizar = fs.existsSync(MARCA_OCULTO());
+    if (trasActualizar) fs.rmSync(MARCA_OCULTO(), { force: true });
+  } catch {
+    /* sin marca */
+  }
+  const oculto = process.argv.includes('--oculto') || trasActualizar;
   // la primera vez, arranca con Windows
   const marca = path.join(app.getPath('userData'), 'instalado');
   if (!fs.existsSync(marca)) {
@@ -277,7 +321,7 @@ app.whenReady().then(() => {
   setInterval(() => clasificador.revisar(), 60_000);
   setTimeout(() => clasificador.revisar(), 5_000);
   buscarActualizaciones();
-  setInterval(() => buscarActualizaciones(), 6 * 3600_000);
+  setInterval(() => buscarActualizaciones(), 3600_000);
 });
 app.on('window-all-closed', (e) => e.preventDefault());
 app.on('before-quit', () => {

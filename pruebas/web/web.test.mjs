@@ -39,7 +39,16 @@ test('web de presentación: sin sesión, la dirección principal la enseña con 
   // con instalador publicado lleva a /descargas/ultima; sin él (como aquí), a la sección de descarga
   await p.waitForLoadState('networkidle');
   assert.ok(['/descargas/ultima', '#descargar'].includes(await p.getAttribute('.portada .btn.principal', 'href')));
-  await p.click('.cabecera >> text=Entrar');
+  assert.equal(await p.$('text=Entrar en la web'), null);
+});
+
+test('en un navegador normal, Ergo pide usar la aplicación de escritorio', async () => {
+  await p.goto(s.base + '/hoy');
+  await p.waitForSelector('text=Ergo se usa desde la aplicación');
+  assert.equal(await p.$('#c1'), null);
+  // las pruebas siguen en el navegador
+  await p.evaluate(() => localStorage.setItem('permitir-navegador', '1'));
+  await p.reload();
   await p.waitForSelector('#c1');
 });
 
@@ -269,6 +278,39 @@ test('proyecto: «Ver su tarjeta en el lienzo» lleva a su tarjeta', async () =>
   await p.click('.herramientas button[title="Ver su tarjeta en el lienzo"]');
   await p.waitForURL(/\/lienzos\/.+\?ver=/);
   await p.waitForSelector('.el.tarjeta.sel .cj-nombre >> text=casa');
+});
+
+test('versiones: la barra de abajo enseña la versión y abre los cambios de cada una', async () => {
+  const v = await p.textContent('.barra-estado .version');
+  assert.match(v, /^Ergo \d+\.\d+\.\d+$/);
+  await p.click('.barra-estado .version');
+  await p.waitForSelector('.dialogo >> text=Novedades de Ergo');
+  await p.waitForSelector('.lista-cambios >> text=Versión 1.3.0');
+  await p.keyboard.press('Escape');
+});
+
+test('versiones: tras actualizarse avisa hasta pulsar «Vale»', async () => {
+  await p.evaluate(() => localStorage.setItem('version-vista', '1.0.0'));
+  await p.reload();
+  await p.waitForSelector('.franja >> text=Ergo se ha actualizado');
+  await p.reload();
+  await p.waitForSelector('.franja >> text=Ergo se ha actualizado');
+  await p.click('.franja >> text=Vale');
+  await esperar(async () => !(await p.$('.franja')));
+  await p.reload();
+  await p.waitForSelector('.lateral');
+  await p.waitForTimeout(500);
+  assert.equal(await p.$('.franja'), null);
+});
+
+test('versiones: si el servidor tiene una versión nueva de la web, ofrece recargar', async () => {
+  await p.route('**/version.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: '9.9.9' }) }));
+  await p.reload();
+  await p.waitForSelector('.franja >> text=Hay una versión nueva de Ergo (9.9.9)');
+  await p.waitForSelector('.franja >> text=Recargar ahora');
+  await p.unroute('**/version.json*');
+  await p.reload();
+  await p.waitForSelector('.lateral');
 });
 
 test('sin errores de JavaScript', () => {

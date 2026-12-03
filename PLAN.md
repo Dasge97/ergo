@@ -32,8 +32,8 @@ para saber qué hay que hacer y cuándo.
   las mismas. Los tokens de tipo `directo` (sesiones externas de Claude) guardan al momento.
 - **Avisos.** El contenedor no tiene el token de ntfy. Un cron en el servidor pide cada minuto
   los avisos pendientes y los envía a ntfy. Después marca cada aviso como enviado.
-- **Chat en el navegador.** El agente solo corre en la aplicación de escritorio. En el navegador, el
-  lateral del chat dice que solo funciona en escritorio.
+- **Solo en la aplicación de escritorio** (3-12-2026). En un navegador normal, Ergo enseña una pantalla que pide
+  usar la aplicación, con el botón de descarga. Antes se podía entrar en la web sin el chat.
 - **Bandeja con varios PCs abiertos.** Cada apunte lo clasifica el primer PC que lo coge.
 - **Horas de los avisos.** Tareas del día y resumen diario a las 8:00. Se cambia en Ajustes.
 - **Instalador sin firmar.** SmartScreen avisa la primera vez en cada PC. Aceptado.
@@ -297,6 +297,17 @@ escrito y no está ligado a nada, y el agente escribe sin confirmación.
 | Imágenes | En la carpeta de datos (`imagenes/`). Se sirven con sesión o con el token directo de un PC |
 | Versiones de un lienzo | Salen de las copias diarias de la base de datos. Antes de recuperar se hace otra copia |
 | Pruebas | Servidor (13 de lienzos), web (5 de lienzos) y agente con 5 frases de lienzos: 15 de 15 con haiku |
+
+## Actualizaciones (3-12-2026)
+
+| Tema | Decisión |
+|---|---|
+| Versión | La de la web, en `app/web/src/cambios.ts`, con lo nuevo de cada versión y la de la aplicación de escritorio que salió con ella. Al publicar se añade una entrada arriba |
+| Web nueva en el servidor | `vite build` escribe `version.json`. La ventana lo mira al arrancar, cada 10 minutos, al volver la conexión y al volver a la ventana. Si estás dentro, una franja bajo la barra de título ofrece «Recargar ahora». Con la ventana escondida se recarga sola |
+| Aplicación de escritorio nueva | Se busca cada hora y se descarga sola. Si estás dentro, la franja ofrece «Reiniciar ahora». Al esconder o minimizar la ventana, si el agente no está trabajando, se instala sola en silencio y Ergo vuelve a abrirse escondido junto al reloj |
+| Aviso tras actualizarse | Una franja dice la versión nueva, con «Ver los cambios», y sigue saliendo hasta que se pulsa «Vale» |
+| Barra de estado | Enseña «Ergo 1.4.0» (y la versión de la aplicación si es otra). Al pulsarla, una ventana pequeña con los cambios de cada versión |
+| Desde la 1.3.0 | La aplicación 1.3.0 todavía instala la 1.4.0 a la antigua: aviso de Windows y se instala al salir. Desde la 1.4.0, con la franja y sola |
 
 ## Puntos abiertos
 

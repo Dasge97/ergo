@@ -15,6 +15,7 @@ import { pantallaBuscar } from './pantallas/buscar';
 import { pantallaAjustes } from './pantallas/ajustes';
 import { pantallaLienzos, nuevoLienzo, borrarLienzo } from './pantallas/lienzos';
 import { api as apiLienzos } from './lienzo/api';
+import { montarActualizaciones, verCambios, textoVersion } from './actualizaciones';
 import type { Hoy, Proyecto, Propuesta } from './tipos';
 
 export interface Contexto {
@@ -74,7 +75,7 @@ let sincronizado = Date.now();
 let panelVisible = localStorage.getItem('panel') !== 'no';
 const zonas = {} as {
   lateral: HTMLElement; pestanas: HTMLElement; herramientas: HTMLElement; contenido: HTMLElement; cuerpo: HTMLElement;
-  panelArriba: HTMLElement; panel: HTMLElement; estado: Record<'conexion' | 'agente' | 'revisar' | 'seleccion' | 'sinc', HTMLElement>; buscar: HTMLInputElement;
+  panelArriba: HTMLElement; panel: HTMLElement; estado: Record<'conexion' | 'agente' | 'revisar' | 'seleccion' | 'sinc' | 'version', HTMLElement>; buscar: HTMLInputElement;
 };
 
 export function navegar(ruta: string, { reemplazar = false } = {}) {
@@ -407,10 +408,14 @@ export function montarMarco(raiz: HTMLElement) {
     conexion: el('span'), agente: el('span'),
     revisar: el('button', { type: 'button', clase: 'agente', on: { click: () => navegar('/hoy') } }),
     seleccion: el('span'), sinc: el('span'),
+    // la versión: al pulsarla, los cambios de cada versión
+    version: el('button', { type: 'button', clase: 'version', title: 'Ver los cambios de cada versión', on: { click: verCambios } }, textoVersion()),
   };
   const z = zonas.estado;
-  raiz.replaceChildren(el('div', { clase: 'ventana-app' }, barraTitulo(), zonas.cuerpo,
-    el('footer', { clase: 'barra-estado' }, z.conexion, z.agente, z.revisar, el('span', { clase: 'hueco' }), z.seleccion, z.sinc)));
+  const franjas = el('div', { clase: 'franjas' });
+  raiz.replaceChildren(el('div', { clase: 'ventana-app' }, barraTitulo(), franjas, zonas.cuerpo,
+    el('footer', { clase: 'barra-estado' }, z.conexion, z.agente, z.revisar, el('span', { clase: 'hueco' }), z.seleccion, z.sinc, z.version)));
+  montarActualizaciones(franjas, () => (z.version.textContent = textoVersion()));
 
   // enlaces internos sin recargar
   document.addEventListener('click', (e) => {

@@ -65,7 +65,10 @@ cualquier PC ve lo mismo y los avisos te llegan al móvil aunque los PCs estén 
   confirmarlo, lo entiende en todos tus PCs.
 - **Avisos al móvil** por ntfy: antes de cada evento, las tareas del día por la mañana y un resumen diario opcional.
 - Todo con teclado: cada botón enseña su atajo al pasar el ratón.
-- Modo claro y oscuro. Icono junto al reloj, arranca con Windows y se actualiza solo.
+- Modo claro y oscuro. Icono junto al reloj y arranca con Windows.
+- **Se actualiza solo:** si estás usándolo, una franja avisa de la versión nueva con un botón para recargar o
+  reiniciar; con la ventana escondida se actualiza sin preguntar. La versión está en la barra de abajo y, al
+  pulsarla, se ven los cambios de cada versión.
 
 <p align="center"><img src="docs/img/lienzo.png" alt="Pantalla Lienzos: un lienzo con las tarjetas de los proyectos pidefacil, organizador y casa, cada una con sus tareas abiertas y su próximo evento; dentro de pidefacil, una caja Marketing con una lista; a la derecha, una caja suelta de ideas. En el panel derecho, un cambio hecho por una sesión de Claude de fuera, con los botones Ver, Vale y Deshacer." width="100%"></p>
 

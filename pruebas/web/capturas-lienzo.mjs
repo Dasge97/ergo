@@ -13,6 +13,7 @@ try {
   const lz = (await s.api('GET', '/api/lienzos')).lienzos.find((l) => l.nombre === 'Proyectos');
   for (const tema of ['light', 'dark']) {
     const ctx = await navegador.newContext({ colorScheme: tema, locale: 'es-ES', timezoneId: 'Europe/Madrid', viewport: { width: 1600, height: 900 } });
+    await ctx.addInitScript(() => localStorage.setItem('permitir-navegador', '1'));
     const pagina = await ctx.newPage();
     pagina.on('pageerror', (e) => errores.push(`${tema}: ${e.message}`));
     pagina.on('console', (m) => m.type() === 'error' && errores.push(`${tema} consola: ${m.text()}`));

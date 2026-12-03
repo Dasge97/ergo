@@ -1,0 +1,70 @@
+// Registro de cambios de Ergo, de la versión más nueva a la más vieja.
+// La primera es la versión de la web. Al publicar, se añade una entrada arriba: la web la enseña al
+// actualizarse y en la barra de estado, y `vite build` escribe dist/version.json para que las ventanas
+// abiertas sepan que hay una versión nueva (ver actualizaciones.ts).
+// `app`: versión de la aplicación de escritorio que salió con esa versión (si cambió).
+
+export interface Version {
+  version: string;
+  fecha: string;
+  app?: string;
+  cambios: string[];
+}
+
+export const CAMBIOS: Version[] = [
+  {
+    version: '1.4.0',
+    fecha: '2026-12-03',
+    app: '1.4.0',
+    cambios: [
+      'Actualizaciones automáticas. Si estás usando Ergo, una franja arriba avisa de la versión nueva con un botón para recargar o reiniciar. Si la ventana está escondida, se actualiza sola.',
+      'Después de actualizarse, Ergo avisa de la versión nueva hasta que pulses «Vale».',
+      'La versión aparece en la barra de abajo. Al pulsarla se abren los cambios de cada versión.',
+    ],
+  },
+  {
+    version: '1.3.0',
+    fecha: '2026-12-03',
+    app: '1.3.0',
+    cambios: [
+      'Lienzos: pizarras infinitas con títulos, textos, listas, imágenes, cajas y flechas.',
+      'Cada proyecto tiene su tarjeta en un lienzo, con sus tareas abiertas y su próximo evento.',
+      'El agente escribe en los lienzos por proyecto y te lo propone con la ruta completa.',
+      'Lo que hacen en un lienzo las sesiones de Claude de fuera de Ergo queda marcado y se puede deshacer.',
+      'Desde la ficha de un proyecto, botón para ver su tarjeta o ponerla en un lienzo.',
+    ],
+  },
+  {
+    version: '1.2.0',
+    fecha: '2026-12-03',
+    app: '1.2.0',
+    cambios: [
+      'La aplicación se llama Ergo, con su icono nuevo.',
+      'Web de presentación con el botón de descarga y límites de descarga por conexión.',
+      'Código publicado con licencia MIT.',
+    ],
+  },
+  {
+    version: '1.1.0',
+    fecha: '2026-12-03',
+    app: '1.1.2',
+    cambios: [
+      'Rediseño como aplicación de escritorio: menús, pestañas, lista con columnas, panel de detalle y barra de estado.',
+      'Una sola pantalla «Notas» con lo escrito con Mayús + F2 arriba.',
+      'Notas dentro de cada tarea y vista Agenda en el calendario.',
+      'La barra de cada pantalla va en la fila de las pestañas.',
+    ],
+  },
+  {
+    version: '1.0.0',
+    fecha: '2026-12-02',
+    app: '1.0.0',
+    cambios: [
+      'Primera versión: tareas, eventos y notas por proyecto, calendario y pantalla Hoy.',
+      'Chat con el agente: propone y no guarda nada sin confirmar.',
+      'Mayús + F2 desde cualquier programa, avisos al móvil y MCP para las sesiones de Claude.',
+    ],
+  },
+];
+
+export const VERSION = CAMBIOS[0].version;

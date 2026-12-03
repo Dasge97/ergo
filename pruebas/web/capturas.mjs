@@ -30,6 +30,7 @@ try {
   const pf = (await s.api('GET', '/api/proyectos')).proyectos.find((p) => p.nombre === 'pidefacil');
   for (const tema of ['light', 'dark']) {
     const ctx = await navegador.newContext({ colorScheme: tema, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+    await ctx.addInitScript(() => localStorage.setItem('permitir-navegador', '1'));
     const pagina = await ctx.newPage();
     pagina.on('pageerror', (e) => errores.push(`${tema}: ${e.message}`));
     pagina.on('console', (m) => m.type() === 'error' && errores.push(`${tema} consola: ${m.text()}`));

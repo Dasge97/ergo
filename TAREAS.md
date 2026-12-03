@@ -128,6 +128,14 @@ Decisiones en PLAN.md, «Lienzos dentro de Ergo».
 - [x] 9.4 «Ver en el lienzo» desde la ficha del proyecto y abrir el proyecto desde su tarjeta. Retirar el campo `proyectos.planner`.
 - [x] 9.5 Desplegar el servidor, publicar la aplicación de escritorio 1.3.0 y pasar los cambios a la copia pública.
 
+## Fase 10 - Actualizaciones automáticas y solo escritorio
+
+- [x] 10.1 Registro de cambios (`cambios.ts`) y `version.json` en cada compilación.
+- [x] 10.2 Franja de versión nueva con «Recargar ahora» o «Reiniciar ahora»; se aplica sola con la ventana escondida.
+- [x] 10.3 Aviso tras actualizarse hasta pulsar «Vale». Versión en la barra de estado con la ventana de cambios.
+- [x] 10.4 En un navegador normal, pantalla que pide usar la aplicación. «Entrar» fuera de la web de presentación.
+- [x] 10.5 Desplegar, publicar la aplicación 1.4.0 y pasar los cambios a la copia pública.
+
 ## Más adelante, fuera de la primera versión
 
 - Móvil.

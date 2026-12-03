@@ -27,5 +27,14 @@ if (origen && location.origin === origen) {
       quitar: (proyectoId) => ipcRenderer.invoke('carpetas-quitar', proyectoId),
       lista: () => ipcRenderer.invoke('carpetas-lista'),
     },
+    actualizacion: {
+      estado: () => ipcRenderer.invoke('actualizacion-estado'),
+      instalar: () => ipcRenderer.invoke('actualizacion-instalar'),
+      alCambiar: (fn) => {
+        const oyente = (_e, ev) => fn(ev);
+        ipcRenderer.on('actualizacion', oyente);
+        return () => ipcRenderer.removeListener('actualizacion', oyente);
+      },
+    },
   });
 }

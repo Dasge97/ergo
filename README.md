@@ -67,7 +67,10 @@ so every PC sees the same data and reminders reach your phone even with all PCs 
   Once confirmed, every PC understands it.
 - **Phone reminders** through ntfy: before each event, today's tasks in the morning, and an optional daily summary.
 - Keyboard first: every button shows its shortcut on hover.
-- Light and dark mode. Tray icon, starts with Windows and updates itself.
+- Light and dark mode. Tray icon and starts with Windows.
+- **Updates itself:** while you use it, a strip announces the new version with a button to reload or restart;
+  with the window hidden it updates without asking. The version is in the status bar, and clicking it shows
+  the changes in each version.
 
 <p align="center"><img src="docs/img/lienzo.png" alt="Canvases screen: a canvas with the cards of the pidefacil, organizador and casa projects, each with its open tasks and next event; inside pidefacil, a Marketing box with a list; on the right, a loose box of ideas. In the right panel, a change made by a Claude session outside Ergo, with the View, OK and Undo buttons." width="100%"></p>
 

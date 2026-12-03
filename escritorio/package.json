@@ -1,7 +1,7 @@
 {
   "name": "organizador",
   "productName": "Ergo",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Ergo: tareas, notas y calendario, con chat y Mayús + F2",
   "main": "src/main.cjs",
   "private": true,

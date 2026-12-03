@@ -43,6 +43,12 @@ export interface Escritorio {
     quitar(proyectoId: string): Promise<void>;
     lista(): Promise<{ proyecto_id: string; proyecto: string; ruta: string }[]>;
   };
+  // desde la 1.4.0: una versión nueva de la aplicación ya descargada, y reiniciar para instalarla
+  actualizacion?: {
+    estado(): Promise<{ version: string } | null>;
+    instalar(): Promise<void>;
+    alCambiar(fn: (e: { version: string } | null) => void): () => void;
+  };
 }
 
 declare global {

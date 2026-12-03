@@ -99,7 +99,7 @@ svg.icono.i16 { width: 16px; height: 16px; }
 .atajo { font-family: var(--t-mono); font-size: var(--t-fs-mini); color: var(--t-texto-sec); white-space: nowrap; }
 
 /* ---------- ventana ---------- */
-.ventana-app { display: grid; grid-template-rows: var(--barra-titulo) minmax(0, 1fr) 24px; height: 100vh; }
+.ventana-app { display: grid; grid-template-rows: var(--barra-titulo) auto minmax(0, 1fr) 24px; height: 100vh; }
 .barra-titulo {
   display: flex; align-items: center; gap: 16px; padding-left: 12px; padding-right: var(--controles-ventana);
   background: var(--t-fondo); border-bottom: 1px solid var(--t-borde); -webkit-app-region: drag; min-width: 0;
@@ -459,3 +459,17 @@ input.prop-fecha { border: 1px solid var(--t-borde); border-radius: var(--t-radi
 .prop-lienzo { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 4px 8px; }
 .prop-lienzo > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prop-lienzo .ruta { font-size: var(--t-fs-peq); color: var(--t-texto-sec); }
+
+/* franjas de aviso bajo la barra de título: versión nueva para recargar o reiniciar, y versión nueva ya en uso */
+.franjas { display: flex; flex-direction: column; }
+.franja { min-height: 34px; display: flex; align-items: center; gap: 8px; padding: 4px 12px; background: var(--t-agente-suave); color: var(--t-texto); border-bottom: 1px solid var(--t-borde); }
+.franja::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--t-agente); flex: none; }
+.franja .t { flex: 1; min-width: 0; }
+.barra-estado .version { border: 0; background: none; padding: 0; color: var(--t-texto-sec); font-family: var(--t-mono); font-size: var(--t-fs-mini); cursor: default; }
+.barra-estado .version:hover { color: var(--t-texto); text-decoration: underline; }
+/* ventana con los cambios de cada versión */
+.lista-cambios { display: flex; flex-direction: column; gap: 16px; max-height: 55vh; overflow-y: auto; user-select: text; }
+.lista-cambios h3 { font-size: var(--t-fs-texto); font-weight: 600; display: flex; gap: 8px; align-items: baseline; margin: 0; }
+.lista-cambios h3 .fecha { font-weight: 400; color: var(--t-texto-sec); font-size: var(--t-fs-peq); }
+.lista-cambios .app { font-size: var(--t-fs-peq); color: var(--t-texto-sec); margin-top: 2px; }
+.lista-cambios ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
