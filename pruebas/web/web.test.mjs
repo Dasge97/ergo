@@ -229,6 +229,48 @@ test('con sesión, la dirección principal lleva a Hoy', async () => {
   await p.waitForSelector('.lateral .nav >> text=Notas');
 });
 
+test('lienzos: tarjetas con sus tareas y lo que hizo el agente marcado', async () => {
+  await p.click('.lateral a[href^="/lienzos/"] >> text=Proyectos');
+  await p.waitForSelector('.el.tarjeta .cj-nombre >> text=pidefacil');
+  await p.waitForSelector('.el.tarjeta .tj-resumen >> text=Revisar pagos de noviembre');
+  await p.waitForSelector('.el.tarjeta .tj-proximo >> text=Demo del organizador');
+  await p.waitForSelector('.el.novedad >> text=Probar el MCP de los lienzos');
+  await p.click('.novedades-lienzo >> text=Vale');
+  await esperar(async () => !(await p.$('.el.novedad')));
+});
+
+test('lienzos: doble clic en un hueco crea un texto', async () => {
+  const caja = await p.locator('.lz-area').boundingBox();
+  await p.mouse.dblclick(caja.x + 80, caja.y + caja.height - 80);
+  await p.waitForSelector('.lz .editor');
+  await p.keyboard.type('Nota del lienzo');
+  await p.keyboard.press('Control+Enter');
+  const lz = (await s.api('GET', '/api/lienzos')).lienzos.find((l) => l.nombre === 'Proyectos');
+  await esperar(async () => (await s.api('GET', `/api/lienzos/${lz.id}`)).elementos.some((e) => e.datos.texto === 'Nota del lienzo'));
+});
+
+test('lienzos: lo que escribe otra sesión en un proyecto aparece en su tarjeta sin recargar', async () => {
+  await s.api('POST', '/mcp', {
+    jsonrpc: '2.0', id: 9, method: 'tools/call',
+    params: { name: 'organizador_lienzo_anadir', arguments: { proyecto: 'pidefacil', caja: 'Marketing', elementos: [{ tipo: 'texto', texto: 'Desde otra sesión' }] } },
+  }, s.disp.token);
+  await p.waitForSelector('.el.novedad >> text=Desde otra sesión');
+});
+
+test('lienzos: poner la tarjeta de un proyecto desde la barra', async () => {
+  await p.click('.herramientas button[title="Tarjeta de un proyecto"]');
+  await p.click('.menu-flotante >> text=web antigua');
+  await p.waitForSelector('.el.tarjeta .cj-nombre >> text=web antigua');
+});
+
+test('proyecto: «Ver su tarjeta en el lienzo» lleva a su tarjeta', async () => {
+  await p.click('.lateral .nav.proyecto >> text=casa');
+  await p.waitForSelector('.ficha-cabecera');
+  await p.click('.herramientas button[title="Ver su tarjeta en el lienzo"]');
+  await p.waitForURL(/\/lienzos\/.+\?ver=/);
+  await p.waitForSelector('.el.tarjeta.sel .cj-nombre >> text=casa');
+});
+
 test('sin errores de JavaScript', () => {
   assert.deepEqual(errores, []);
 });

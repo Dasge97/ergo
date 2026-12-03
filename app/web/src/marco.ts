@@ -1,6 +1,6 @@
 // Marco de la ventana: barra de título con menús, barra lateral, pestañas, panel derecho y barra de estado.
 // También las rutas, las pestañas abiertas y los atajos de teclado globales.
-import { el, icono, marca, vaciar, menu, cerrarMenus, aviso, colorDe, type EntradaMenu } from './ui';
+import { el, icono, marca, vaciar, menu, cerrarMenus, aviso, colorDe, pedirTexto, type EntradaMenu } from './ui';
 import { get, post, escuchar, conectarVivo, alCambiarConexion, conectado, patch } from './api';
 import { estado, cargarComunes } from './estado';
 import { escritorio } from './escritorio';
@@ -13,6 +13,8 @@ import { pantallaProyecto, pantallaProyectos } from './pantallas/proyecto';
 import { pantallaNotas } from './pantallas/notas';
 import { pantallaBuscar } from './pantallas/buscar';
 import { pantallaAjustes } from './pantallas/ajustes';
+import { pantallaLienzos, nuevoLienzo, borrarLienzo } from './pantallas/lienzos';
+import { api as apiLienzos } from './lienzo/api';
 import type { Hoy, Proyecto, Propuesta } from './tipos';
 
 export interface Contexto {
@@ -30,6 +32,8 @@ export interface Pantalla {
   nuevaTarea?: () => void;
   nuevaNota?: () => void;
   acciones?: { hecha?: () => void; enCurso?: () => void; borrar?: () => void; copiar?: () => void };
+  // al salir de la pantalla (el lienzo quita sus escuchas)
+  destruir?: () => void;
 }
 
 // ---------- tema ----------
@@ -56,7 +60,7 @@ function claveDe(ruta: string) {
   if (s === 'proyectos' && a) return `proyecto:${a}`;
   return s;
 }
-const TITULOS: Record<string, string> = { hoy: 'Hoy', calendario: 'Calendario', notas: 'Notas', buscar: 'Buscar', ajustes: 'Ajustes', proyectos: 'Proyectos' };
+const TITULOS: Record<string, string> = { hoy: 'Hoy', calendario: 'Calendario', notas: 'Notas', lienzos: 'Lienzos', buscar: 'Buscar', ajustes: 'Ajustes', proyectos: 'Proyectos' };
 // las pantallas «bandeja» y «apuntes» se unieron en «notas»: las pestañas guardadas con esos nombres se quitan
 let pestanas: Pestana[] = (JSON.parse(localStorage.getItem('pestanas') ?? '[]') as Pestana[]).filter((p) => p.clave !== 'bandeja' && p.clave !== 'apuntes');
 const guardarPestanas = () => localStorage.setItem('pestanas', JSON.stringify(pestanas));
@@ -91,6 +95,8 @@ function mostrar() {
   else pestanas.push({ clave, ruta, titulo: TITULOS[clave] ?? '…' });
   guardarPestanas();
   cerrarMenus();
+  pantalla?.destruir?.();
+  pantalla = null;
   vaciar(zonas.herramientas);
   vaciar(zonas.contenido);
   zonas.herramientas.classList.remove('oculto');
@@ -117,6 +123,7 @@ function mostrar() {
     case 'calendario': pantalla = pantallaCalendario(ctx, (a as any) || 'mes'); break;
     case 'proyectos': pantalla = a ? pantallaProyecto(ctx, a) : pantallaProyectos(ctx); break;
     case 'notas': pantalla = pantallaNotas(ctx); break;
+    case 'lienzos': pantalla = pantallaLienzos(ctx, a); break;
     case 'buscar': pantalla = pantallaBuscar(ctx); break;
     case 'ajustes': pantalla = pantallaAjustes(ctx, (a as any) || 'agente'); break;
     default: pantalla = pantallaHoy(ctx);
@@ -173,12 +180,35 @@ function pintarLateral() {
     enlace('hoy', '/hoy', 'hoy', 'Hoy', hoyN),
     enlace('calendario', '/calendario', 'calendario', 'Calendario'),
     enlace('notas', '/notas', 'nota', 'Notas', notasN),
+    el('div', { clase: 'lateral-cabecera proyectos' }, 'Lienzos',
+      el('button', { type: 'button', title: 'Lienzo nuevo', 'aria-label': 'Lienzo nuevo', on: { click: nuevoLienzo } }, icono('mas', 'i12'))),
+    estado.lienzos.map((l) => nodoLienzo(l)),
+    estado.lienzos.length ? null : el('a', { clase: 'nav proyecto', href: '/lienzos', 'data-ruta': '', style: 'color:var(--t-texto-sec)' }, el('span', { clase: 'i' }), el('span', { clase: 't' }, 'Sin lienzos todavía')),
     el('div', { clase: 'lateral-cabecera proyectos' }, 'Proyectos',
       el('button', { type: 'button', title: 'Nuevo proyecto', 'aria-label': 'Nuevo proyecto', on: { click: () => editarProyecto(undefined, (p) => navegar(`/proyectos/${p.id}`)) } }, icono('mas', 'i12'))),
     proyectos.map((p) => nodoProyecto(p, clave === `proyecto:${p.id}`)),
     el('a', { clase: 'nav proyecto', href: '/proyectos', 'data-ruta': '', style: 'color:var(--t-texto-sec)' }, el('span', { clase: 'i' }), el('span', { clase: 't' }, 'Todos los proyectos…')),
     el('div', { clase: 'hueco' }),
     enlace('ajustes', '/ajustes', 'ajustes', 'Ajustes'));
+}
+function nodoLienzo(l: { id: string; nombre: string; novedades?: number }) {
+  const activo = location.pathname.startsWith(`/lienzos/${l.id}`);
+  const n = el('a', { clase: `nav proyecto${activo ? ' sel' : ''}`, href: `/lienzos/${l.id}`, 'data-ruta': '', 'aria-current': activo ? 'page' : undefined,
+    title: l.novedades ? `${l.nombre}: ${l.novedades} cambios del agente sin revisar` : l.nombre },
+  el('span', { clase: 'i' }, icono('lienzo', 'i12')), el('span', { clase: 't' }, l.nombre), el('span', { clase: 'n' }, l.novedades ? String(l.novedades) : ''));
+  n.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    menu([
+      { texto: 'Abrir', fn: () => navegar(`/lienzos/${l.id}`) },
+      { texto: 'Cambiar el nombre…', fn: async () => {
+        const nombre = await pedirTexto('Cambiar el nombre del lienzo', 'Nombre del lienzo', l.nombre, 'Guardar nombre');
+        if (nombre && nombre !== l.nombre) apiLienzos.renombrarLienzo(l.id, nombre).then(() => cargarResumen()).catch((er) => aviso(er.message, 'error'));
+      } },
+      '-',
+      { texto: 'Borrar lienzo…', peligro: true, fn: () => borrarLienzo(l.id, l.nombre) },
+    ], { x: e.clientX, y: e.clientY });
+  });
+  return n;
 }
 function nodoProyecto(p: Proyecto, activo: boolean) {
   const n = el('a', { clase: `nav proyecto${activo ? ' sel' : ''}`, href: `/proyectos/${p.id}`, 'data-ruta': '', title: p.alias.length ? `Alias: ${p.alias.join(', ')}` : p.nombre },
@@ -265,6 +295,7 @@ function menusTitulo(): Record<string, () => EntradaMenu[]> {
       { texto: 'Hoy', atajo: 'Ctrl+1', fn: () => navegar('/hoy') },
       { texto: 'Calendario', atajo: 'Ctrl+2', fn: () => navegar('/calendario') },
       { texto: 'Notas', atajo: 'Ctrl+3', fn: () => navegar('/notas') },
+      { texto: 'Lienzos', atajo: 'Ctrl+4', fn: () => navegar('/lienzos') },
       { texto: 'Todos los proyectos', fn: () => navegar('/proyectos') },
       '-',
       { texto: 'Panel derecho', atajo: 'Ctrl+J', marcada: panelVisible, fn: alternarPanel },
@@ -352,9 +383,9 @@ function teclas(e: KeyboardEvent) {
   if (ctrl && k === 'j') return (e.preventDefault(), alternarPanel());
   if (ctrl && k === 'l') return (e.preventDefault(), panelVisible || alternarPanel(), chat.enfocar());
   if (ctrl && e.key === ',') return (e.preventDefault(), navegar('/ajustes'));
-  if (ctrl && !escribiendo && ['1', '2', '3'].includes(e.key)) {
+  if (ctrl && !escribiendo && ['1', '2', '3', '4'].includes(e.key)) {
     e.preventDefault();
-    navegar(['/hoy', '/calendario', '/notas'][Number(e.key) - 1]);
+    navegar(['/hoy', '/calendario', '/notas', '/lienzos'][Number(e.key) - 1]);
   }
 }
 
@@ -402,7 +433,9 @@ export function montarMarco(raiz: HTMLElement) {
 
   // cambios en directo: se recargan la barra lateral y la pantalla (agrupando avisos seguidos)
   let espera: number | undefined;
-  escuchar(() => {
+  escuchar((ev) => {
+    // los cambios dentro de un lienzo los aplica su vista
+    if (ev.t === 'lienzo') return;
     clearTimeout(espera);
     espera = window.setTimeout(async () => {
       await cargarResumen();

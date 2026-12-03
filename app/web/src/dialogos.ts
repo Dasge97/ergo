@@ -138,7 +138,6 @@ export function editarProyecto(p?: Proyecto, alCrear?: (p: Proyecto) => void) {
   const nombre = entrada(p?.nombre ?? '', { id: 'p-nombre', placeholder: 'pidefacil' });
   const alias = entrada(p?.alias.join(', ') ?? '', { placeholder: 'pf, pide facil' });
   const est = selectCampo([['activo', 'activo'], ['parado', 'parado'], ['cerrado', 'cerrado']], p?.estado ?? 'activo');
-  const planner = entrada(p?.planner ?? '', { placeholder: 'https://…' });
   let color = colorDe(p?.color ?? COLORES[Math.floor(Math.random() * 7)]);
   const colores = el('div', { style: 'display:flex;gap:6px', role: 'radiogroup', 'aria-label': 'Color' });
   const pintar = () => colores.replaceChildren(...COLORES.map((c) => el('button', {
@@ -150,7 +149,7 @@ export function editarProyecto(p?: Proyecto, alCrear?: (p: Proyecto) => void) {
   const error = el('div', { clase: 'error', role: 'alert' });
   const form = el('form', { clase: 'form-dialogo', novalidate: true },
     ...fila('Nombre', nombre, 'p-nombre'), ...fila('Alias', alias), el('div', { clase: 'ayuda' }, 'Otras formas de llamarlo, separadas por comas.'),
-    ...fila('Color', colores), p ? fila('Estado', est) : null, ...fila('Planner', planner), error, el('button', { type: 'submit', clase: 'oculto' }));
+    ...fila('Color', colores), p ? fila('Estado', est) : null, error, el('button', { type: 'submit', clase: 'oculto' }));
   d.cuerpo.append(form);
   const ok = boton(p ? 'Guardar cambios' : 'Crear proyecto', {
     tipo: 'principal', grande: true,
@@ -160,7 +159,7 @@ export function editarProyecto(p?: Proyecto, alCrear?: (p: Proyecto) => void) {
         error.textContent = 'Escribe el nombre del proyecto.';
         return nombre.focus();
       }
-      const cuerpo = { nombre: nombre.value.trim(), alias: alias.value, color, estado: est.value, planner: planner.value.trim() };
+      const cuerpo = { nombre: nombre.value.trim(), alias: alias.value, color, estado: est.value };
       try {
         if (p) await patch(`/api/proyectos/${p.id}`, cuerpo);
         else {

@@ -27,6 +27,8 @@ const manana = (() => {
 })();
 
 const apuntes = (ps) => ps.filter((p) => p.accion === 'apuntar').map((p) => p.datos);
+const enLienzo = (ps) => ps.filter((p) => p.accion === 'lienzo').map((p) => p.datos);
+const ver = (ls) => JSON.stringify(ls.map((d) => [d.herramienta, d.ruta, d.resumen]));
 // Cada frase: qué escribe el usuario y una comprobación que devuelve null si está bien o el fallo
 const FRASES = [
   ['pidefacil: revisar pagos, llamar a Juan el viernes', (ps) => {
@@ -66,6 +68,28 @@ const FRASES = [
     const a = apuntes(ps);
     return a.length === 2 && a.every((x) => x.proyecto === 'casa') ? null : `esperaba 2 tareas de casa: ${JSON.stringify(a)}`;
   }],
+  // lienzos: hay una caja «Marketing» en la tarjeta de pidefacil y otra en la de organizador
+  ['pidefacil: en el lienzo, añade a Marketing un cupón 2x1 para estudiantes', (ps) => {
+    const l = enLienzo(ps);
+    return l.length === 1 && l[0].herramienta === 'anadir' && l[0].ruta === 'Proyectos › pidefacil › Marketing' ? null : `esperaba añadir en pidefacil › Marketing: ${ver(l)}`;
+  }],
+  ['pon en el lienzo de org que hay que probarlo en Windows 10', (ps) => {
+    const l = enLienzo(ps);
+    return l.length === 1 && l[0].proyecto === 'organizador' && l[0].ruta.startsWith('Proyectos › organizador') ? null : `esperaba añadir en la tarjeta de organizador: ${ver(l)}`;
+  }],
+  ['apunta en el lienzo Proyectos, en Ideas sueltas: hacer un podcast', (ps) => {
+    const l = enLienzo(ps);
+    return l.length === 1 && l[0].ruta === 'Proyectos › Ideas sueltas' && !l[0].proyecto ? null : `esperaba añadir en Ideas sueltas, fuera de los proyectos: ${ver(l)}`;
+  }],
+  ['en el lienzo, mete en Marketing: vídeo para TikTok', (ps, r) => {
+    // hay dos «Marketing»: tiene que preguntar de qué proyecto
+    const l = enLienzo(ps);
+    return l.length ? `no debía proponer sin saber el proyecto: ${ver(l)}` : /pidefacil|organizador|qué proyecto|cuál/i.test(r) ? null : `esperaba que preguntara de qué proyecto: ${r.slice(0, 120)}`;
+  }],
+  ['pon la tarjeta de web antigua en el lienzo Mi carrera profesional', (ps) => {
+    const l = enLienzo(ps);
+    return l.length === 1 && l[0].herramienta === 'tarjeta' && l[0].ruta.startsWith('Mi carrera profesional') ? null : `esperaba la tarjeta de web antigua en Mi carrera profesional: ${ver(l)}`;
+  }],
   ['marca como hecha la tarea de revisar pagos de noviembre', (ps) => {
     const c = ps.find((p) => p.accion === 'cambiar');
     return c && c.datos.cambios.estado === 'hecha' ? null : `esperaba un cambio a hecha: ${JSON.stringify(ps.map((p) => [p.accion, p.datos]))}`;
@@ -73,10 +97,16 @@ const FRASES = [
 ];
 
 const s = await arrancar();
+// segunda caja «Marketing», en la tarjeta de organizador, para ver que el agente no las confunde
+{
+  const lz = (await s.api('GET', '/api/lienzos')).lienzos.find((l) => l.nombre === 'Proyectos');
+  const t = (await s.api('GET', '/api/lienzos/tarjetas')).tarjetas.find((x) => x.proyecto === 'organizador');
+  await s.api('POST', `/api/lienzos/${lz.id}/elementos`, { tipo: 'conjunto', padre: t.id, datos: { nombre: 'Marketing' } });
+}
 const ctx = await s.api('GET', '/api/agente/contexto', undefined, s.disp.token);
 const { texto } = promptDe(ctx);
 const mcp = JSON.stringify({ mcpServers: { organizador: { type: 'http', url: `${s.base}/mcp`, headers: { Authorization: `Bearer ${s.disp.token_propuesta}` } } } });
-const HERR = ['proyectos', 'apuntar', 'ver', 'buscar', 'cambiar', 'borrar', 'crear_proyecto', 'crear_tipo'].map((h) => `mcp__organizador__organizador_${h}`);
+const HERR = ['mcp__organizador'];
 const p = claude.lanzar([
   '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--model', modelo,
   '--tools', 'Read,Glob,Grep', '--allowedTools', 'Read', 'Glob', 'Grep', ...HERR,
@@ -111,7 +141,7 @@ for (const [frase, comprobar] of FRASES) {
   if (!fallo) bien++;
   // las propuestas se descartan para que la siguiente frase empiece limpia
   for (const x of ps) await s.api('POST', `/api/propuestas/${x.id}/descartar`, {});
-  const resumen = ps.map((x) => (x.accion === 'apuntar' ? `${x.datos.tipo}: ${x.datos.texto}${x.datos.proyecto ? ` (${x.datos.proyecto})` : ''}${x.datos.fecha ? ` ${x.datos.fecha}` : ''}${x.datos.hora ? ` ${x.datos.hora}` : ''}` : `${x.accion}: ${x.datos.nombre ?? x.datos.antes ?? ''}`)).join('<br>') || '—';
+  const resumen = ps.map((x) => (x.accion === 'lienzo' ? `lienzo: ${x.datos.resumen} (en ${x.datos.ruta})` : x.accion === 'apuntar' ? `${x.datos.tipo}: ${x.datos.texto}${x.datos.proyecto ? ` (${x.datos.proyecto})` : ''}${x.datos.fecha ? ` ${x.datos.fecha}` : ''}${x.datos.hora ? ` ${x.datos.hora}` : ''}` : `${x.accion}: ${x.datos.nombre ?? x.datos.antes ?? ''}`)).join('<br>') || '—';
   filas.push(`| ${frase} | ${resumen} | ${(ev.result ?? '').replace(/\n+/g, ' ').replace(/\|/g, '/').slice(0, 160)} | ${(ms / 1000).toFixed(1)} s | ${fallo ? `✗ ${fallo.replace(/\|/g, '/')}` : '✓'} |`);
   console.log(`${fallo ? '✗' : '✓'} ${frase} (${ms} ms)${fallo ? ` → ${fallo}` : ''}`);
 }

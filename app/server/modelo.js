@@ -1,7 +1,7 @@
 // Lógica del organizador: proyectos, tareas, eventos, notas, bandeja, propuestas, tipos, dispositivos.
 import crypto from 'node:crypto';
 import { hashToken, nuevoToken } from './auth.js';
-import { REGLAS_INICIALES, TIPOS_FIJOS } from './reglas.js';
+import { REGLAS_INICIALES, REGLAS_V1, TIPOS_FIJOS } from './reglas.js';
 
 export class ErrorOrg extends Error {
   constructor(estado, mensaje) {
@@ -12,7 +12,10 @@ export class ErrorOrg extends Error {
 const mal = (m) => new ErrorOrg(400, m);
 const noHay = (m) => new ErrorOrg(404, m);
 
-const PREFIJO = { proyecto: 'p', tarea: 't', evento: 'e', nota: 'n', bandeja: 'b', propuesta: 'pr', dispositivo: 'd', tipo: 'ti' };
+const PREFIJO = {
+  proyecto: 'p', tarea: 't', evento: 'e', nota: 'n', bandeja: 'b', propuesta: 'pr', dispositivo: 'd', tipo: 'ti',
+  lienzo: 'lz', pieza: 'le', flecha: 'lc', novedad: 'nv',
+};
 export const nuevoId = (clase) => `${PREFIJO[clase]}_${crypto.randomBytes(5).toString('hex')}`;
 export const ahora = () => new Date().toISOString();
 
@@ -63,14 +66,17 @@ export class Modelo {
     this.iniciar();
   }
 
+  // alTerminarTx(ok): lo usan los lienzos para avisar a las ventanas solo de lo que queda guardado
   tx(fn) {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       const r = fn();
       this.db.exec('COMMIT');
+      this.alTerminarTx?.(true);
       return r;
     } catch (e) {
       this.db.exec('ROLLBACK');
+      this.alTerminarTx?.(false);
       throw e;
     }
   }
@@ -81,7 +87,9 @@ export class Modelo {
       'INSERT OR IGNORE INTO tipos (id, nombre, base, ejemplo, descripcion, fijo, creado) VALUES (?, ?, ?, ?, ?, 1, ?)',
     );
     for (const t of TIPOS_FIJOS) ins.run(nuevoId('tipo'), t.nombre, t.base, t.ejemplo, t.descripcion, ahora());
-    if (this.ajuste('reglas') === null) this.ponerAjuste('reglas', REGLAS_INICIALES);
+    const reglas = this.ajuste('reglas');
+    // las reglas sin tocar de la primera versión pasan a las de ahora (con los lienzos)
+    if (reglas === null || reglas === REGLAS_V1) this.ponerAjuste('reglas', REGLAS_INICIALES);
   }
 
   // ---------- ajustes ----------
@@ -197,7 +205,9 @@ export class Modelo {
     return this.proyecto(id);
   }
   borrarProyecto(id) {
-    this.proyecto(id);
+    const p = this.proyecto(id);
+    // su tarjeta en un lienzo se queda como una caja normal, con el último nombre del proyecto
+    this.db.prepare("UPDATE lienzo_elementos SET datos = json_set(datos, '$.nombre', ?) WHERE proyecto_id = ?").run(p.nombre, id);
     this.db.prepare('DELETE FROM proyectos WHERE id = ?').run(id);
   }
 
@@ -582,6 +592,9 @@ export class Modelo {
     } else if (accion === 'crear_tipo') {
       d = this.validarTipo(datos);
       if (this.tipo(d.nombre)) throw mal(`ya existe el tipo "${d.nombre}"`);
+    } else if (accion === 'lienzo') {
+      // se ensaya sin guardar: si no se puede hacer, la propuesta no llega a crearse
+      d = this.lienzos.preparar(lote, datos);
     } else throw mal(`acción no válida: ${accion}`);
     const id = nuevoId('propuesta');
     this.db
@@ -629,6 +642,7 @@ export class Modelo {
     else if (p.accion === 'borrar') resultado = this.borrar(p.datos.id);
     else if (p.accion === 'crear_proyecto') resultado = this.crearProyecto({ ...p.datos, ...correccion });
     else if (p.accion === 'crear_tipo') resultado = this.crearTipo({ ...p.datos, ...correccion });
+    else if (p.accion === 'lienzo') resultado = this.lienzos.ejecutar(p.datos.herramienta, p.datos.args, meta).resultado;
     this.db
       .prepare("UPDATE propuestas SET estado = 'confirmada', resultado = ? WHERE id = ?")
       .run(JSON.stringify({ id: resultado?.id ?? null }), id);
@@ -637,7 +651,8 @@ export class Modelo {
   }
   // Confirma varias: primero proyectos y tipos nuevos, después el resto
   confirmarVarias(ids, correcciones = {}) {
-    const rango = (p) => (['crear_proyecto', 'crear_tipo'].includes(p.accion) ? 0 : p.datos?.base === 'proyecto' ? 1 : 2);
+    // los cambios en los lienzos van al final y en el orden en que se propusieron: pueden usar lo anterior
+    const rango = (p) => (['crear_proyecto', 'crear_tipo'].includes(p.accion) ? 0 : p.datos?.base === 'proyecto' ? 1 : p.accion === 'lienzo' ? 3 : 2);
     const lista = ids.map((id) => this.propuesta(id)).sort((a, b) => rango(a) - rango(b));
     return lista.map((p) => this.confirmar(p.id, correcciones[p.id] ?? {}));
   }
@@ -752,6 +767,7 @@ export class Modelo {
       proyectos: this.proyectos({ cerrados: false }).map((p) => ({ nombre: p.nombre, alias: p.alias, estado: p.estado })),
       tipos: this.tipos().map((t) => ({ nombre: t.nombre, base: t.base, ejemplo: t.ejemplo, descripcion: t.descripcion })),
       carpetas: dispositivoId ? this.carpetas(dispositivoId).map((c) => ({ proyecto: c.proyecto, ruta: c.ruta })) : [],
+      lienzos: this.lienzos ? this.lienzos.paraAgente() : [],
     };
   }
 }

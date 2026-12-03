@@ -58,7 +58,7 @@ export interface Apunte {
   hora_fin?: string;
   aviso_min?: number;
 }
-export type Accion = 'apuntar' | 'cambiar' | 'borrar' | 'crear_proyecto' | 'crear_tipo';
+export type Accion = 'apuntar' | 'cambiar' | 'borrar' | 'crear_proyecto' | 'crear_tipo' | 'lienzo';
 export interface Propuesta {
   id: string;
   lote: string;

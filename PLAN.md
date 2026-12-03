@@ -254,6 +254,50 @@ diseño está en [docs/vsd/](docs/vsd/) (guía en `docs/vsd/BUILD.md`, capturas 
 | Nombre e icono | La aplicación se llama **Ergo**: la forma ergonómica de organizar tu día (3-12-2026). Icono: una «e» escrita a mano que acaba en una marca de hecho, sobre un cuadrado `#0B5D66`; nombre en IBM Plex Mono. Recortado del kit de recursos (`docs/img/icono.png`). Por dentro siguen siendo «organizador»: el dominio, el MCP y sus herramientas `organizador_*`, el contenedor, la base de datos y la carpeta de datos del escritorio (`%APPDATA%\Organizador`), para no romper lo que ya está instalado. Repositorio público limpio: `Dasge97/ergo` |
 | Web de presentación | En `/` para quien no ha entrado: qué es la aplicación, cómo funciona y botón de descarga (`/descargas/ultima`). Con sesión, `/` lleva a `/hoy`. Ficheros en `app/web/public/inicio/` |
 
+## Lienzos dentro de Ergo (3-12-2026)
+
+Una pestaña «Lienzos» con lienzos infinitos, adaptados del planner del usuario. Los proyectos de los
+lienzos son los mismos registros que la tabla `proyectos`. El planner actual sigue funcionando aparte,
+sin cambios. Solo tenía un lienzo de prueba, así que no se migra nada.
+
+Riesgo que se quiere evitar: que el agente escriba en el proyecto, el lienzo o la caja equivocados. En
+el planner viene de cinco cosas: el lienzo se busca por un trozo del nombre, hay un «lienzo activo»
+que no se ve, las cajas se buscan por nombre en todo el lienzo, el proyecto es una caja con un nombre
+escrito y no está ligado a nada, y el agente escribe sin confirmación.
+
+| Tema | Decisión |
+|---|---|
+| Dónde viven los datos | Tablas `lienzos`, `elementos` y `conexiones` en la base de Ergo. El código del lienzo se adapta del planner; no se llama al planner |
+| Elementos | Los del planner: título, texto, lista, imagen, punto, conjunto (caja que puede ir dentro de otra) y flechas. Más uno nuevo: la tarjeta de proyecto |
+| Tarjeta de proyecto | Una caja ligada a `proyectos.id`. El nombre y el color se leen del proyecto, no se copian. Por dentro admite cajas, textos, listas y flechas como cualquier caja |
+| Un proyecto, una tarjeta | Cada proyecto aparece una sola vez entre todos los lienzos (índice único). Pueden estar todos en el mismo lienzo. Así, a partir del proyecto el servidor sabe dónde está su tarjeta |
+| Tareas en la tarjeta | La tarjeta enseña en directo las tareas abiertas y el próximo evento del proyecto, leídos de la base de datos. Solo para verlos: no se copian al lienzo |
+| Cómo escribe el agente en un proyecto | Por proyecto (id, nombre exacto o alias), nunca por lienzo. Las cajas se buscan solo dentro de la tarjeta de ese proyecto. Para trabajar en un proyecto lee solo su tarjeta |
+| Doble comprobación | Si la herramienta recibe el proyecto y una caja, el servidor comprueba que la caja está dentro de la tarjeta de ese proyecto. Si no, rechaza la escritura |
+| Nombres | Solo coincidencia exacta (sin distinguir mayúsculas) con un nombre o un alias. Si hay varios, error con las opciones. Nunca por un trozo del nombre |
+| Sin lienzo activo | No hay lienzo activo guardado. Fuera de las tarjetas de proyecto, cada llamada dice el lienzo y la caja |
+| Chat de Ergo | Todo lo que escribe en un lienzo pasa por propuesta. La ventanita enseña la ruta completa (lienzo › proyecto › caja) y lo que se va a añadir |
+| Sesiones de Claude fuera de Ergo | Escriben directamente (token `directo`), con las mismas comprobaciones. Lo que añaden queda marcado como novedad y se puede deshacer |
+| Campo `proyectos.planner` | Se quita del diálogo del proyecto y de su ficha. La columna queda sin uso |
+
+### Decisiones al construir la fase 9 (3-12-2026)
+
+| Tema | Decisión |
+|---|---|
+| Tablas | `lienzos`, `lienzo_elementos` (con `proyecto_id` y un índice único sobre él), `lienzo_conexiones` y `lienzo_novedades`. Código en `app/server/lienzos.js` |
+| Nombres de los lienzos | Únicos, sin distinguir mayúsculas, para que el nombre exacto señale uno solo |
+| Tarjeta | Cabecera de 172 px: nombre, color y tareas abiertas del proyecto; debajo, hasta cuatro tareas y el próximo evento. No puede ir dentro de otra tarjeta. Su nombre no se cambia en el lienzo: doble clic abre el diálogo del proyecto. Si se borra el proyecto, queda como una caja normal con su último nombre |
+| Pantalla | Pestaña «Lienzos» (`/lienzos/<id>`, Ctrl+4). Los lienzos, en la barra lateral, encima de los proyectos. Herramientas en la fila de las pestañas: tarjeta de un proyecto, título, texto, lista, caja, imagen, punto, flecha, unir, elegir varios, borrar, deshacer, rehacer, cambios del agente, índice y más opciones (nombre, fondo, versiones, borrar). Zoom y mapa abajo a la derecha del lienzo |
+| Ficha del proyecto | Botón «Ver su tarjeta en el lienzo». Si no tiene, deja elegir en qué lienzo ponerla |
+| Herramientas del MCP | `organizador_lienzos`, `organizador_lienzo_leer`, `_anadir`, `_conectar`, `_editar`, `_mover`, `_borrar`, `_tarjeta` y `_crear`. `organizador_buscar` también busca en los lienzos |
+| Propuestas del chat | Se ensayan sin guardar al proponer, después de repetir lo ya propuesto en el mismo mensaje. Si no se puede hacer, el agente recibe el error en ese momento. Los ids de lo que se creará se fijan al proponer: otra propuesta del mismo mensaje puede unirlo con flechas |
+| Novedades | Cada cambio de una sesión de fuera guarda cómo estaban los elementos y flechas que toca. En el panel derecho del lienzo: «Ver», «Vale» y «Deshacer» |
+| Reglas del agente | Sección «Lienzos». Las reglas de la primera versión que el usuario no había tocado se cambian solas por las nuevas |
+| Aplicación de escritorio | El chat permite todas las herramientas del MCP `organizador` (`mcp__organizador`) y recibe los lienzos con sus tarjetas en el system prompt. Versión 1.3.0 |
+| Imágenes | En la carpeta de datos (`imagenes/`). Se sirven con sesión o con el token directo de un PC |
+| Versiones de un lienzo | Salen de las copias diarias de la base de datos. Antes de recuperar se hace otra copia |
+| Pruebas | Servidor (13 de lienzos), web (5 de lienzos) y agente con 5 frases de lienzos: 15 de 15 con haiku |
+
 ## Puntos abiertos
 
 1. **Mayús + F2** deja de funcionar en otros programas mientras la aplicación esté abierta. En
@@ -277,5 +321,6 @@ diseño está en [docs/vsd/](docs/vsd/) (guía en `docs/vsd/BUILD.md`, capturas 
 | 4 | Chat con el agente y ventanita de confirmación | El uso principal funciona |
 | 5 | Avisos al móvil | Llegan los recordatorios |
 | 6 | Actualización automática e instalación en el resto de PCs | Todos los PCs iguales |
+| 9 | Lienzos dentro de Ergo, con los proyectos de la base de datos | Lienzos en una pestaña y el agente escribe en el proyecto correcto |
 
 Fuera de la primera versión: móvil, sincronizar con otros calendarios, compartir con otras personas.

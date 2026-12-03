@@ -52,6 +52,9 @@ so every PC sees the same data and reminders reach your phone even with all PCs 
 - **Projects:** each with its aliases, its tasks by status, its notes and its upcoming dates.
 - **Calendar:** month and week. Click a day to add something to it, drag to change a date.
 - **Notes:** Shift + F2 notes to review at the top, your notes and ideas below. And a search that finds anything.
+- **Canvases:** infinite boards to think and organise, with titles, texts, lists, images, boxes and arrows.
+  Each project has its card, which shows its open tasks and next event live. All your projects can live on
+  the same canvas.
 - **Chat with the agent**, always in view. It uses your PC's Claude Code with your subscription. It
   proposes and saves nothing until you confirm. Haiku by default, Sonnet or Opus when it needs to think more.
 - **Shift + F2 from any program:** a small box that saves instantly. The agent then sorts it and the
@@ -65,6 +68,8 @@ so every PC sees the same data and reminders reach your phone even with all PCs 
 - **Phone reminders** through ntfy: before each event, today's tasks in the morning, and an optional daily summary.
 - Keyboard first: every button shows its shortcut on hover.
 - Light and dark mode. Tray icon, starts with Windows and updates itself.
+
+<p align="center"><img src="docs/img/lienzo.png" alt="Canvases screen: a canvas with the cards of the pidefacil, organizador and casa projects, each with its open tasks and next event; inside pidefacil, a Marketing box with a list; on the right, a loose box of ideas. In the right panel, a change made by a Claude session outside Ergo, with the View, OK and Undo buttons." width="100%"></p>
 
 <div align="center">
 <table>
@@ -109,6 +114,8 @@ It is a personal app: everyone runs their own server, with a single user.
 | `marca como hecha la tarea de revisar pagos` | Marking that task as done |
 | `¿qué tengo esta semana?` | Nothing: it answers by reading your data |
 | `compra: leche, huevos y pan` | A new "compra" (shopping) type and its entries |
+| `pidefacil: en el lienzo, añade a Marketing un cupón 2x1` | A text in the Marketing box of the pidefacil card |
+| `en el lienzo, mete en Marketing: vídeo para TikTok` | Nothing yet: if two projects have a Marketing box, it asks which one |
 
 | Shortcut | What it does |
 |---|---|
@@ -118,7 +125,7 @@ It is a personal app: everyone runs their own server, with a single user.
 | Ctrl+L | Write to the agent |
 | ↑ ↓ · Enter · F2 | Move through the list · edit the selected row |
 | Ctrl+Enter · Del · Ctrl+C | Mark done · delete · copy the title |
-| Ctrl+1 to Ctrl+3 | Today, Calendar, Notes |
+| Ctrl+1 to Ctrl+4 | Today, Calendar, Notes, Canvases |
 | Ctrl+T (calendar) | Go to today |
 | Ctrl+W · Ctrl+J | Close the tab · show or hide the right panel |
 
@@ -160,6 +167,9 @@ PC                                                   server
   the entry types and this PC's folders. It talks to the MCP with a **proposal** token: what it adds stays
   pending, and the web app opens the confirmation window as soon as it arrives.
 - Other Claude sessions use a **direct** token: what they add is saved at once.
+- On the canvases, the agent writes to a project's content by naming the project, never the canvas: Ergo
+  knows where its card is and looks for boxes only inside it. Names must match exactly and, if two could fit,
+  it asks. What an outside session does is highlighted on the canvas and can be undone.
 - Shift + F2 notes are sorted by the first PC with the app open, with a Claude Code call that has no tools and returns JSON.
 - Reminders are worked out by the server. A cron job on the server sends them to ntfy; the container holds no ntfy token.
 

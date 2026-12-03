@@ -50,6 +50,9 @@ cualquier PC ve lo mismo y los avisos te llegan al móvil aunque los PCs estén 
 - **Proyectos:** cada uno con sus alias, sus tareas por estado, sus notas y sus próximas fechas.
 - **Calendario:** mes y semana. Pulsas un día para apuntar en él y arrastras para cambiar la fecha.
 - **Notas:** arriba lo escrito con Mayús + F2 por revisar y debajo tus notas e ideas. Y un buscador que encuentra cualquier cosa.
+- **Lienzos:** pizarras infinitas para pensar y ordenar, con títulos, textos, listas, imágenes, cajas y flechas.
+  Cada proyecto tiene su tarjeta, que enseña en directo sus tareas abiertas y su próximo evento. Puedes tener
+  todos tus proyectos en el mismo lienzo.
 - **Chat con el agente**, siempre a la vista. Usa el Claude Code de tu PC con tu suscripción. Propone y
   no guarda nada sin que lo confirmes. Haiku por defecto, Sonnet u Opus cuando haga falta pensar más.
 - **Mayús + F2 desde cualquier programa:** una caja pequeña que guarda al instante. Después el agente lo
@@ -63,6 +66,8 @@ cualquier PC ve lo mismo y los avisos te llegan al móvil aunque los PCs estén 
 - **Avisos al móvil** por ntfy: antes de cada evento, las tareas del día por la mañana y un resumen diario opcional.
 - Todo con teclado: cada botón enseña su atajo al pasar el ratón.
 - Modo claro y oscuro. Icono junto al reloj, arranca con Windows y se actualiza solo.
+
+<p align="center"><img src="docs/img/lienzo.png" alt="Pantalla Lienzos: un lienzo con las tarjetas de los proyectos pidefacil, organizador y casa, cada una con sus tareas abiertas y su próximo evento; dentro de pidefacil, una caja Marketing con una lista; a la derecha, una caja suelta de ideas. En el panel derecho, un cambio hecho por una sesión de Claude de fuera, con los botones Ver, Vale y Deshacer." width="100%"></p>
 
 <div align="center">
 <table>
@@ -108,6 +113,8 @@ En **Ajustes → Aplicación** ves si todo está listo: versión, PC conectado, 
 | `marca como hecha la tarea de revisar pagos` | El cambio de estado de esa tarea |
 | `¿qué tengo esta semana?` | Nada: responde leyendo tus datos |
 | `compra: leche, huevos y pan` | Un tipo nuevo "compra" y sus apuntes |
+| `pidefacil: en el lienzo, añade a Marketing un cupón 2x1` | Un texto en la caja Marketing de la tarjeta de pidefacil |
+| `en el lienzo, mete en Marketing: vídeo para TikTok` | Nada todavía: si hay una caja Marketing en dos proyectos, pregunta de cuál |
 
 | Atajo | Qué hace |
 |---|---|
@@ -117,7 +124,7 @@ En **Ajustes → Aplicación** ves si todo está listo: versión, PC conectado, 
 | Ctrl+L | Escribir al agente |
 | ↑ ↓ · Intro · F2 | Moverse por la lista · editar la fila elegida |
 | Ctrl+Intro · Supr · Ctrl+C | Marcar hecha · borrar · copiar el título |
-| Ctrl+1 a Ctrl+3 | Hoy, Calendario, Notas |
+| Ctrl+1 a Ctrl+4 | Hoy, Calendario, Notas, Lienzos |
 | Ctrl+T (calendario) | Ir a hoy |
 | Ctrl+W · Ctrl+J | Cerrar la pestaña · mostrar u ocultar el panel derecho |
 
@@ -160,6 +167,9 @@ PC                                                   servidor
   tipos y las carpetas del PC. Entra al MCP con un token de **propuesta**: lo que apunta queda pendiente
   y la web abre la ventanita en cuanto llega.
 - Las demás sesiones de Claude entran con un token **directo**: lo que apuntan se guarda al momento.
+- En los lienzos, el agente escribe en lo de un proyecto diciendo el proyecto, nunca el lienzo: Ergo sabe
+  dónde está su tarjeta y busca las cajas solo dentro de ella. Los nombres tienen que ser exactos y, si hay
+  dos posibles, pregunta. Lo que hace una sesión de fuera queda marcado en el lienzo y se puede deshacer.
 - Lo escrito con Mayús + F2 lo clasifica el primer PC con la aplicación abierta, con una llamada a Claude Code sin
   herramientas y con respuesta en JSON.
 - Los avisos los calcula el servidor. Un cron del servidor los envía a ntfy; el contenedor no tiene el token.

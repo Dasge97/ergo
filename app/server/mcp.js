@@ -88,6 +88,124 @@ const HERRAMIENTAS = [
   },
 ];
 
+// ---------- lienzos ----------
+// Lo de un proyecto se escribe con `proyecto` (va a su tarjeta, esté en el lienzo que esté). `lienzo`, solo para lo que
+// no es de ningún proyecto. El servidor rechaza lo que no cuadra (lienzos.js).
+const P_PROYECTO = { type: 'string', description: 'Nombre exacto o alias del proyecto. Para todo lo que es de un proyecto: va a su tarjeta, esté en el lienzo que esté' };
+const P_LIENZO = { type: 'string', description: 'Nombre exacto del lienzo. Solo para lo que no es de ningún proyecto. Si das también `proyecto`, tienen que cuadrar' };
+const P_CAJA = {
+  type: 'string',
+  description: 'Caja dentro del proyecto (o del lienzo): ruta con " / " desde la tarjeta, p. ej. "Marketing / Ideas", nombre si es único, o id. Vacío: la tarjeta del proyecto (o la raíz del lienzo)',
+};
+const P_ELEMENTO = {
+  type: 'object',
+  properties: {
+    tipo: { type: 'string', enum: ['titulo', 'texto', 'lista', 'conjunto', 'punto'], description: 'conjunto es una caja' },
+    texto: { type: 'string', description: 'Para titulo y texto' },
+    items: { type: 'array', items: { type: 'string' }, description: 'Para lista' },
+    nombre: { type: 'string', description: 'Para conjunto' },
+    hijos: { type: 'array', items: { type: 'object' }, description: 'Para conjunto: elementos de dentro, con este mismo formato' },
+    enlace: { type: 'string', description: 'Opcional: https://…' },
+  },
+  required: ['tipo'],
+};
+const HERRAMIENTAS_LIENZO = [
+  {
+    name: 'organizador_lienzos',
+    description:
+      'Lista los lienzos (pizarras infinitas), qué proyectos tienen su tarjeta en cada uno y las cajas que no son de ningún proyecto. Cada proyecto tiene como mucho una tarjeta.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'organizador_lienzo_leer',
+    description:
+      'Lee en texto lo que hay en un lienzo, con los ids. Con `proyecto`: solo la tarjeta de ese proyecto. Con `lienzo`: lo que no es de ningún proyecto (las tarjetas salen cerradas).',
+    inputSchema: {
+      type: 'object',
+      properties: { proyecto: P_PROYECTO, lienzo: P_LIENZO, caja: { ...P_CAJA, description: 'Opcional: leer solo esta caja' }, profundidad: { type: 'number', description: 'Niveles de cajas (por defecto 4)' } },
+    },
+  },
+  {
+    name: 'organizador_lienzo_anadir',
+    description:
+      'Añade títulos, textos, listas, cajas (con `hijos`) o puntos en la tarjeta de un proyecto o en un lienzo. El sitio exacto lo elige Ergo. Para lo de un proyecto usa `proyecto`, no `lienzo`. Un elemento, una idea, con pocas palabras.',
+    inputSchema: {
+      type: 'object',
+      properties: { proyecto: P_PROYECTO, lienzo: P_LIENZO, caja: P_CAJA, elementos: { type: 'array', items: P_ELEMENTO, minItems: 1 } },
+      required: ['elementos'],
+    },
+  },
+  {
+    name: 'organizador_lienzo_conectar',
+    description:
+      'Flechas. Con un `desde` y un `hasta`: una flecha. Con varios `desde`: van a un mismo punto de unión (pegado a `hasta` si lo hay). Los extremos tienen que ser del mismo proyecto; con `lienzo`, de fuera de los proyectos o tarjetas enteras. Referencias: id o ruta de caja.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        proyecto: P_PROYECTO, lienzo: P_LIENZO,
+        desde: { type: 'array', items: { type: 'string' } }, hasta: { type: 'string' },
+        texto: { type: 'string', description: 'Texto de la flecha, si la relación no es obvia ("usa", "depende de")' },
+      },
+      required: ['desde'],
+    },
+  },
+  {
+    name: 'organizador_lienzo_editar',
+    description:
+      'Cambia un elemento o una flecha por su id: texto, items, nombre de una caja, enlace o plegado. Di el proyecto (o el lienzo) donde está: si no cuadra, no se cambia. El nombre de una tarjeta es el de su proyecto y no se cambia aquí.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        proyecto: P_PROYECTO, lienzo: P_LIENZO, id: { type: 'string' },
+        texto: { type: 'string' }, items: { type: 'array', items: { type: 'string' } }, nombre: { type: 'string' },
+        enlace: { type: 'string', description: 'https://…, o vacío para quitarlo' }, plegado: { type: 'boolean' },
+      },
+      required: ['id'],
+    },
+  },
+  {
+    name: 'organizador_lienzo_mover',
+    description: 'Mueve elementos a otra caja del mismo proyecto (o del lienzo, fuera de los proyectos). Con `lienzo` también se mueven tarjetas enteras.',
+    inputSchema: {
+      type: 'object',
+      properties: { proyecto: P_PROYECTO, lienzo: P_LIENZO, ids: { type: 'array', items: { type: 'string' } }, caja: { ...P_CAJA, description: 'Caja de destino. Vacío: la tarjeta del proyecto (o la raíz del lienzo)' } },
+      required: ['ids'],
+    },
+  },
+  {
+    name: 'organizador_lienzo_borrar',
+    description: 'Borra elementos (una caja, con todo lo de dentro) y flechas, por id. Di el proyecto o el lienzo donde están. Antes de borrar algo con contenido, pregunta al usuario.',
+    inputSchema: {
+      type: 'object',
+      properties: { proyecto: P_PROYECTO, lienzo: P_LIENZO, ids: { type: 'array', items: { type: 'string' } }, flechas: { type: 'array', items: { type: 'string' }, description: 'Ids de flechas (los que van entre llaves)' } },
+    },
+  },
+  {
+    name: 'organizador_lienzo_tarjeta',
+    description: 'Pone la tarjeta de un proyecto en un lienzo. Cada proyecto tiene como mucho una tarjeta entre todos los lienzos. Solo si el usuario dice en qué lienzo.',
+    inputSchema: {
+      type: 'object',
+      properties: { proyecto: P_PROYECTO, lienzo: { type: 'string', description: 'Nombre exacto del lienzo' }, caja: { type: 'string', description: 'Opcional: caja del lienzo (fuera de los proyectos) donde va' } },
+      required: ['proyecto', 'lienzo'],
+    },
+  },
+  {
+    name: 'organizador_lienzo_crear',
+    description: 'Crea un lienzo nuevo, vacío. Solo si el usuario lo pide.',
+    inputSchema: { type: 'object', properties: { nombre: { type: 'string' } }, required: ['nombre'] },
+  },
+];
+// nombre de la herramienta del MCP → herramienta de lienzos.js
+const ESCRITURA_LIENZO = {
+  organizador_lienzo_anadir: 'anadir',
+  organizador_lienzo_conectar: 'conectar',
+  organizador_lienzo_editar: 'editar',
+  organizador_lienzo_mover: 'mover',
+  organizador_lienzo_borrar: 'borrar',
+  organizador_lienzo_tarjeta: 'tarjeta',
+  organizador_lienzo_crear: 'crear_lienzo',
+};
+
 // Solo para el chat de la aplicación
 const CREAR_TIPO = {
   name: 'organizador_crear_tipo',
@@ -203,14 +321,44 @@ export function crearMcp(modelo, alCambiar) {
 
       case 'organizador_buscar': {
         const r = modelo.buscar(args.texto);
-        if (!r.length) return `Nada encontrado con "${args.texto}".`;
-        return r
-          .map((x) =>
-            x.clase === 'proyecto'
-              ? `- proyecto ${x.nombre}${x.alias.length ? ` (alias: ${x.alias.join(', ')})` : ''} · ${x.estado}`
-              : x.clase === 'tarea' ? lineaTarea(x) : x.clase === 'evento' ? lineaEvento(x) : lineaNota(x),
-          )
-          .join('\n');
+        const enLienzos = modelo.lienzos.buscar(args.texto);
+        if (!r.length && !enLienzos.length) return `Nada encontrado con "${args.texto}".`;
+        const lineas = r.map((x) =>
+          x.clase === 'proyecto'
+            ? `- proyecto ${x.nombre}${x.alias.length ? ` (alias: ${x.alias.join(', ')})` : ''} · ${x.estado}`
+            : x.clase === 'tarea' ? lineaTarea(x) : x.clase === 'evento' ? lineaEvento(x) : lineaNota(x),
+        );
+        if (enLienzos.length) {
+          lineas.push('', 'En los lienzos:');
+          for (const x of enLienzos) {
+            lineas.push(`- [${x.id}] ${x.tipo === 'conjunto' ? 'caja' : x.tipo}: ${x.texto.replace(/\s+/g, ' ')} · lienzo «${x.lienzoNombre}» · ${x.proyecto ? `proyecto ${x.proyecto}` : 'fuera de los proyectos'}${x.ruta ? ` · en: ${x.ruta}` : ''}`);
+          }
+        }
+        return lineas.join('\n');
+      }
+
+      case 'organizador_lienzos':
+        return modelo.lienzos.textoLienzos();
+
+      case 'organizador_lienzo_leer':
+        return modelo.lienzos.leerAgente(args);
+
+      case 'organizador_lienzo_anadir':
+      case 'organizador_lienzo_conectar':
+      case 'organizador_lienzo_editar':
+      case 'organizador_lienzo_mover':
+      case 'organizador_lienzo_borrar':
+      case 'organizador_lienzo_tarjeta':
+      case 'organizador_lienzo_crear': {
+        const h = ESCRITURA_LIENZO[nombre];
+        if (propuesta) {
+          const p = proponer('lienzo', { herramienta: h, args });
+          const lista = p.datos.texto && /\n- \[/.test(p.datos.texto) ? `\nLo que se creará al confirmar:\n${p.datos.texto.split('\n').slice(1).join('\n')}` : '';
+          return `Propuesto, pendiente de que el usuario lo confirme: ${p.datos.resumen} (en «${p.datos.ruta}»).${lista}`;
+        }
+        const r = modelo.tx(() => modelo.lienzos.ejecutar(h, args, meta));
+        alCambiar({ t: 'cambio', contexto: h === 'tarjeta' || h === 'crear_lienzo' });
+        return r.texto;
       }
 
       case 'organizador_cambiar': {
@@ -263,14 +411,16 @@ export function crearMcp(modelo, alCambiar) {
         return ok({
           protocolVersion: msg.params?.protocolVersion ?? '2025-06-18',
           capabilities: { tools: {} },
-          serverInfo: { name: 'organizador', version: '1.0.0' },
+          serverInfo: { name: 'organizador', version: '1.1.0' },
           instructions:
-            'Organizador personal: tareas, eventos, notas e ideas por proyectos. Para apuntar, consulta antes organizador_proyectos y usa el nombre exacto del proyecto.',
+            'Organizador personal (Ergo): tareas, eventos, notas e ideas por proyectos, y lienzos (pizarras infinitas) con una tarjeta por proyecto. ' +
+            'Para apuntar, consulta antes organizador_proyectos y usa el nombre exacto del proyecto. ' +
+            'En los lienzos, lo de un proyecto se escribe con `proyecto` (va a su tarjeta); `lienzo` solo para lo que no es de ningún proyecto.',
         });
       case 'ping':
         return ok({});
       case 'tools/list':
-        return ok({ tools: quien.tipo === 'propuesta' ? [...HERRAMIENTAS, CREAR_TIPO] : HERRAMIENTAS });
+        return ok({ tools: quien.tipo === 'propuesta' ? [...HERRAMIENTAS, ...HERRAMIENTAS_LIENZO, CREAR_TIPO] : [...HERRAMIENTAS, ...HERRAMIENTAS_LIENZO] });
       case 'tools/call': {
         const { name, arguments: args = {} } = msg.params ?? {};
         try {

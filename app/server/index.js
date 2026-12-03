@@ -2,9 +2,12 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { WebSocketServer } from 'ws';
 import { abrirBase } from './db.js';
-import { Modelo, ErrorOrg, hoy, sumarDias } from './modelo.js';
+import { Modelo, ErrorOrg, hoy, sumarDias, nuevoId } from './modelo.js';
+import { Lienzos } from './lienzos.js';
+import { tamanoImagen, TIPOS_IMAGEN } from './imagenes.js';
 import { crearAuth } from './auth.js';
 import { crearMcp } from './mcp.js';
 import { Copias } from './copias.js';
@@ -15,9 +18,12 @@ const WEB = path.resolve(process.env.ORGANIZADOR_WEB || '../web/dist');
 const PUERTO = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const DESCARGAS = path.join(DATOS, 'descargas');
+const IMAGENES = path.join(DATOS, 'imagenes');
 fs.mkdirSync(DESCARGAS, { recursive: true });
+fs.mkdirSync(IMAGENES, { recursive: true });
 
 const modelo = new Modelo(abrirBase(path.join(DATOS, 'organizador.db')));
+const lienzos = new Lienzos(modelo.db, modelo);
 const auth = crearAuth(DATOS, modelo.db);
 const copias = new Copias(modelo.db, DATOS);
 const limitesDescarga = crearLimitesDescarga();
@@ -30,6 +36,8 @@ function avisar(ev) {
   const msg = JSON.stringify(ev);
   for (const ws of clientes) if (ws.readyState === 1) ws.send(msg);
 }
+// los cambios de un lienzo van a las ventanas que lo tienen abierto, que aplican los eventos
+lienzos.avisar = (lid, eventos) => avisar({ t: 'lienzo', lienzo: lid, eventos });
 const atenderMcp = crearMcp(modelo, avisar);
 
 // ---------- utilidades HTTP ----------
@@ -39,6 +47,9 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.json': 'application/json',
@@ -294,6 +305,118 @@ ruta('DELETE', '/api/dispositivos/:id', ({ id }) => {
   return { ok: true };
 }, 'persona');
 
+// ---------- lienzos ----------
+// Un cambio en un lienzo, en una transacción. Los eventos salen a las ventanas abiertas al terminar.
+function cambioLienzo(lid, fn) {
+  return modelo.tx(() => {
+    const eventos = [];
+    const resultado = fn(eventos);
+    lienzos.emitir(lid, eventos);
+    return { eventos, resultado };
+  });
+}
+ruta('GET', '/api/lienzos', () => ({ lienzos: lienzos.lienzos() }));
+ruta('POST', '/api/lienzos', async (_, req) => {
+  const d = await leerJson(req);
+  return { lienzo: cambio(() => lienzos.crearLienzo(d.nombre), { t: 'cambio', contexto: true }) };
+});
+// qué proyecto tiene su tarjeta en qué lienzo
+ruta('GET', '/api/lienzos/tarjetas', () => ({ tarjetas: lienzos.tarjetas() }));
+ruta('GET', '/api/lienzos/:lid', ({ lid }) => lienzos.todo(lid));
+ruta('PATCH', '/api/lienzos/:lid', async ({ lid }, req) => {
+  const d = await leerJson(req);
+  const lienzo = modelo.tx(() => lienzos.cambiarLienzo(lid, d));
+  avisar({ t: 'lienzo', lienzo: lid, eventos: [{ t: 'lienzo', lienzo }] });
+  if (d.nombre !== undefined) avisar({ t: 'cambio', contexto: true });
+  return { lienzo };
+});
+ruta('DELETE', '/api/lienzos/:lid', ({ lid }) => {
+  const archivos = cambio(() => lienzos.borrarLienzo(lid), { t: 'cambio', contexto: true });
+  for (const a of archivos) fs.rm(path.join(IMAGENES, a), () => {});
+  return { ok: true };
+});
+ruta('GET', '/api/lienzos/:lid/resumen', ({ lid }) => ({ proyectos: lienzos.resumenTarjetas(lid) }));
+ruta('POST', '/api/lienzos/:lid/elementos', async ({ lid }, req) => {
+  const d = await leerJson(req);
+  const r = cambioLienzo(lid, (ev) => lienzos.crearElemento(lid, d, ev));
+  // una tarjeta nueva cambia lo que sabe el agente
+  if (d.proyecto) avisar({ t: 'cambio', contexto: true });
+  return r;
+});
+ruta('PATCH', '/api/lienzos/:lid/elementos/:id', async ({ lid, id }, req) => {
+  const d = await leerJson(req);
+  return cambioLienzo(lid, (ev) => lienzos.actualizarElemento(lid, id, d, ev));
+});
+ruta('POST', '/api/lienzos/:lid/borrar', async ({ lid }, req) => {
+  const d = await leerJson(req);
+  return cambioLienzo(lid, (ev) => lienzos.borrar(lid, d.elementos ?? [], d.conexiones ?? [], ev));
+});
+ruta('POST', '/api/lienzos/:lid/conexiones', async ({ lid }, req) => {
+  const d = await leerJson(req);
+  return cambioLienzo(lid, (ev) => lienzos.crearConexion(lid, d, ev));
+});
+ruta('PATCH', '/api/lienzos/:lid/conexiones/:id', async ({ lid, id }, req) => {
+  const d = await leerJson(req);
+  return cambioLienzo(lid, (ev) => lienzos.actualizarConexion(lid, id, d, ev));
+});
+ruta('POST', '/api/lienzos/:lid/unir', async ({ lid }, req) => {
+  const d = await leerJson(req);
+  return cambioLienzo(lid, (ev) => lienzos.unir(lid, d.desde, d.hasta, ev));
+});
+ruta('POST', '/api/lienzos/:lid/agrupar', async ({ lid }, req) => {
+  const d = await leerJson(req);
+  return cambioLienzo(lid, (ev) => lienzos.agrupar(lid, d.ids, d.nombre, ev));
+});
+ruta('POST', '/api/lienzos/:lid/sincronizar', async ({ lid }, req) => {
+  const d = await leerJson(req);
+  return cambioLienzo(lid, (ev) => lienzos.sincronizar(lid, d, ev));
+});
+ruta('POST', '/api/lienzos/:lid/imagenes', async ({ lid }, req, url) => {
+  lienzos.lienzo(lid);
+  const tipo = String(req.headers['content-type'] ?? '').split(';')[0].trim();
+  if (!TIPOS_IMAGEN[tipo]) throw new ErrorOrg(415, 'solo se admiten imágenes PNG, JPEG, GIF o WebP');
+  const b = await leerCuerpo(req, 15 * 1024 * 1024);
+  const t = tamanoImagen(b);
+  if (!t) throw new ErrorOrg(400, 'no se ha podido leer la imagen');
+  const archivo = `${nuevoId('pieza').replace('_', '')}${crypto.randomBytes(3).toString('hex')}.${t.ext}`;
+  fs.writeFileSync(path.join(IMAGENES, archivo), b);
+  const ancho = Math.min(Number(url.searchParams.get('ancho')) || 480, t.w);
+  const n = (k) => (url.searchParams.has(k) && url.searchParams.get(k) !== '' ? Number(url.searchParams.get(k)) : undefined);
+  const padre = url.searchParams.get('padre') || null;
+  return cambioLienzo(lid, (ev) =>
+    lienzos.crearElemento(lid, {
+      tipo: 'imagen', padre, x: n('x'), y: n('y'), w: ancho, h: Math.round((ancho * t.h) / t.w),
+      datos: { archivo, pie: url.searchParams.get('pie') ?? '' },
+    }, ev));
+});
+ruta('GET', '/api/lienzos/:lid/copias', ({ lid }) => {
+  lienzos.lienzo(lid);
+  return { copias: copias.deLienzo(lid) };
+});
+ruta('POST', '/api/lienzos/:lid/recuperar', async ({ lid }, req) => {
+  lienzos.lienzo(lid);
+  const r = copias.recuperar(lid, (await leerJson(req)).archivo);
+  avisar({ t: 'lienzo', lienzo: lid, eventos: [{ t: 'recargar' }] });
+  avisar({ t: 'cambio', contexto: true });
+  return r;
+});
+// novedades: lo que han hecho en el lienzo las sesiones de Claude de fuera de Ergo
+ruta('GET', '/api/lienzos/:lid/novedades', ({ lid }) => ({ novedades: lienzos.novedades(lid) }));
+ruta('POST', '/api/lienzos/:lid/novedades/vistas', ({ lid }) => {
+  cambio(() => lienzos.marcarNovedadesVistas(lid));
+  return { ok: true };
+});
+ruta('POST', '/api/novedades-lienzo/:id/vista', ({ id }) => {
+  cambio(() => lienzos.marcarNovedadVista(id));
+  return { ok: true };
+});
+ruta('POST', '/api/novedades-lienzo/:id/deshacer', ({ id }) => {
+  const lid = lienzos.novedad(id).lienzo_id;
+  const r = cambioLienzo(lid, (ev) => lienzos.deshacerNovedad(id, ev));
+  avisar({ t: 'cambio', contexto: true });
+  return r;
+});
+
 // carpetas de los proyectos en este PC, y lo que necesita el agente del chat
 ruta('GET', '/api/carpetas', (_, __, ___, quien) => ({ carpetas: modelo.carpetas(quien.dispositivo.id) }), 'dispositivo');
 ruta('PUT', '/api/carpetas/:proyecto', async ({ proyecto }, req, __, quien) => {
@@ -369,6 +492,15 @@ const servidor = http.createServer(async (req, res) => {
       return enviar(res, 200, { ok: true }, { 'Set-Cookie': auth.cookieSesion(req) });
     }
     if (p === '/api/salir' && req.method === 'POST') return enviar(res, 200, { ok: true }, { 'Set-Cookie': auth.cookieSalir(req) });
+
+    // imágenes de los lienzos: con sesión o con el token directo de un PC
+    if (p.startsWith('/imagenes/')) {
+      const quien = auth.quien(req);
+      if (!quien || quien.tipo === 'propuesta') return enviar(res, 401, { error: 'Necesitas entrar.' });
+      const nombre = path.basename(p);
+      if (!/^[A-Za-z0-9]+\.(png|jpg|gif|webp)$/.test(nombre)) return enviar(res, 404, { error: 'no encontrado' });
+      return servirFichero(res, path.join(IMAGENES, nombre), 'private, max-age=31536000, immutable');
+    }
 
     if (p.startsWith('/api/')) {
       const quien = auth.quien(req);

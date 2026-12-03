@@ -14,7 +14,8 @@ const sesion = require('./sesion.cjs');
 const INACTIVIDAD = 30 * 60_000;
 const MAX_TURNOS = 40;
 const TIEMPO_MENSAJE = 4 * 60_000;
-const HERRAMIENTAS_MCP = ['proyectos', 'apuntar', 'ver', 'buscar', 'cambiar', 'borrar', 'crear_proyecto', 'crear_tipo'].map((h) => `mcp__organizador__organizador_${h}`);
+// todas las herramientas del MCP organizador (con el token de propuesta, nada se guarda sin confirmar)
+const HERRAMIENTAS_MCP = ['mcp__organizador'];
 
 // Construye el system prompt a partir del contexto del servidor
 function promptDe(ctx) {
@@ -25,6 +26,10 @@ function promptDe(ctx) {
   } else lineas.push('Todavía no hay proyectos.');
   lineas.push('', '## Tipos de apunte');
   for (const t of ctx.tipos) lineas.push(`- ${t.nombre} (${t.base}): ${t.descripcion}${t.ejemplo ? ` Ejemplo: "${t.ejemplo}".` : ''}`);
+  if (ctx.lienzos?.length) {
+    lineas.push('', '## Lienzos y tarjetas de proyecto', 'Para lo de un proyecto usa siempre el campo "proyecto": Ergo sabe en qué lienzo está su tarjeta.');
+    for (const l of ctx.lienzos) lineas.push(`- «${l.nombre}»: ${l.proyectos.length ? `tarjetas de ${l.proyectos.join(', ')}` : 'sin tarjetas de proyecto'}`);
+  }
   const carpetas = ctx.carpetas.filter((c) => fs.existsSync(c.ruta));
   if (carpetas.length) {
     lineas.push('', '## Carpetas de los proyectos en este PC', 'Puedes leerlas con Read, Glob y Grep para responder sobre los proyectos.');

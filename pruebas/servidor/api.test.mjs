@@ -141,7 +141,9 @@ test('MCP directo: herramientas, apuntar al momento y novedades', async () => {
   const lista = (await mcp(disp.token, 'tools/list', {})).result.tools.map((t) => t.name);
   assert.deepEqual(lista.sort(), [
     'organizador_apuntar', 'organizador_borrar', 'organizador_buscar', 'organizador_cambiar',
-    'organizador_crear_proyecto', 'organizador_proyectos', 'organizador_ver',
+    'organizador_crear_proyecto', 'organizador_lienzo_anadir', 'organizador_lienzo_borrar', 'organizador_lienzo_conectar',
+    'organizador_lienzo_crear', 'organizador_lienzo_editar', 'organizador_lienzo_leer', 'organizador_lienzo_mover',
+    'organizador_lienzo_tarjeta', 'organizador_lienzos', 'organizador_proyectos', 'organizador_ver',
   ]);
   const p = await herramienta(disp.token, 'organizador_proyectos', {});
   assert.match(p.texto, /pidefacil \(alias: pf, pide facil\)/);

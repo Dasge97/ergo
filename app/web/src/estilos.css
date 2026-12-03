@@ -454,3 +454,8 @@ input.prop-fecha { border: 1px solid var(--t-borde); border-radius: var(--t-radi
   .lateral, .menus { display: none; }
   .col-proyecto { display: none; }
 }
+
+/* ventanita de confirmación: un cambio en un lienzo, con su ruta debajo */
+.prop-lienzo { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 4px 8px; }
+.prop-lienzo > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prop-lienzo .ruta { font-size: var(--t-fs-peq); color: var(--t-texto-sec); }

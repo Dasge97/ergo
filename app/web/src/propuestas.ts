@@ -19,6 +19,8 @@ export function resumenPropuesta(p: Propuesta) {
       return `proyecto nuevo: ${d.nombre}`;
     case 'crear_tipo':
       return `tipo nuevo «${d.nombre}»: ${d.descripcion}`;
+    case 'lienzo':
+      return `lienzo: ${d.resumen} (en «${d.ruta}»)`;
   }
 }
 
@@ -63,6 +65,14 @@ function filaPropuesta(p: Propuesta, proyectosNuevos: string[], tiposNuevos: { n
       if (hora !== (d.hora ?? '')) c.hora = hora || null;
       return c;
     };
+  } else if (p.accion === 'lienzo') {
+    // un cambio en un lienzo: qué se hace y dónde exactamente (lienzo › proyecto › caja). No se corrige: se marca o no.
+    const h = d.herramienta as string;
+    const clase = h === 'borrar' ? 'borrar' : h === 'editar' || h === 'mover' ? 'cambiar' : 'crear';
+    fila.append(el('span', { clase: `prop-tipo ${clase}` }, 'lienzo'),
+      el('span', { clase: 'prop-texto descripcion prop-lienzo' }, el('span', { title: d.resumen }, d.resumen), el('span', { clase: 'ruta', title: d.ruta }, `en ${d.ruta}`)),
+      el('span', { clase: 'prop-proyecto', title: d.proyecto ?? '' }, d.proyecto ?? ''),
+      el('span', { clase: 'prop-fecha' }));
   } else {
     const etiqueta = p.accion === 'apuntar' ? 'proyecto' : p.accion === 'crear_proyecto' ? 'proyecto' : p.accion === 'crear_tipo' ? 'tipo' : p.accion;
     const clase = p.accion === 'cambiar' || p.accion === 'borrar' ? p.accion : 'crear';
@@ -99,7 +109,7 @@ export function revisarPropuestas(lista: Propuesta[], { subtitulo = '' } = {}): 
           }
           for (const f of no) await post(`/api/propuestas/${f.p.id}/descartar`);
           fin = si.length ? 'guardadas' : 'descartadas';
-          aviso(si.length ? (si.length === 1 ? 'Guardado.' : `Guardados ${si.length} apuntes.`) : 'Descartado.');
+          aviso(si.length ? (si.length === 1 ? 'Guardado.' : `Guardados ${si.length} cambios.`) : 'Descartado.');
           d.cerrar();
         } catch (e: any) {
           aviso(e.message, 'error');

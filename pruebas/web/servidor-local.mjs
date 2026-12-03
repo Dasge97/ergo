@@ -72,6 +72,29 @@ export async function arrancar({ puerto = 4790 + Math.floor(Math.random() * 100)
     await api('POST', `/api/bandeja/${b.id}/coger`, {}, disp.token);
     await api('POST', `/api/bandeja/${b.id}/clasificar`, { acciones: [{ accion: 'apuntar', datos: { tipo: 'tarea', texto: 'Cambiar el filtro de la caldera', proyecto: 'casa', fecha: dia(3) } }] }, disp.token);
     await api('POST', '/api/bandeja', { texto: 'mirar lo de las vacaciones' }, disp.token);
+
+    // un lienzo con las tarjetas de tres proyectos y una caja suelta
+    const lz = (await api('POST', '/api/lienzos', { nombre: 'Proyectos' })).lienzo;
+    await api('POST', '/api/lienzos', { nombre: 'Mi carrera profesional' });
+    const ps = (await api('GET', '/api/proyectos')).proyectos;
+    const pid = (n) => ps.find((p) => p.nombre === n).id;
+    const el = async (d) => (await api('POST', `/api/lienzos/${lz.id}/elementos`, d)).resultado;
+    await el({ tipo: 'titulo', x: 0, y: -120, datos: { texto: 'Lo que tengo entre manos' } });
+    const tp = await el({ tipo: 'conjunto', proyecto: pid('pidefacil'), x: 0, y: 0, w: 520, h: 470 });
+    const tor = await el({ tipo: 'conjunto', proyecto: pid('organizador'), x: 620, y: 0, w: 480, h: 330 });
+    await el({ tipo: 'conjunto', proyecto: pid('casa'), x: 620, y: 400, w: 480, h: 220 });
+    const mk = await el({ tipo: 'conjunto', padre: tp.id, x: 20, y: 250, w: 380, h: 200, datos: { nombre: 'Marketing' } });
+    await el({ tipo: 'lista', padre: mk.id, x: 16, y: 56, datos: { items: ['Carteles en los bares', 'Cupón de bienvenida', 'Vídeo corto'] } });
+    await el({ tipo: 'texto', padre: tp.id, x: 20, y: 184, w: 300, datos: { texto: 'Menú del día con reserva' } });
+    await el({ tipo: 'texto', padre: tor.id, x: 20, y: 184, w: 300, datos: { texto: 'Lienzos dentro de Ergo' } });
+    const ideas = await el({ tipo: 'conjunto', x: 1200, y: 0, w: 360, h: 220, datos: { nombre: 'Ideas sueltas' } });
+    await el({ tipo: 'texto', padre: ideas.id, x: 20, y: 60, w: 300, datos: { texto: 'Un curso corto de cocina' } });
+    await api('POST', `/api/lienzos/${lz.id}/conexiones`, { desde: tor.id, hasta: tp.id, texto: 'comparten los pagos' });
+    // una sesión de Claude de fuera añade algo: sale como novedad
+    await api('POST', '/mcp', {
+      jsonrpc: '2.0', id: 2, method: 'tools/call',
+      params: { name: 'organizador_lienzo_anadir', arguments: { proyecto: 'organizador', elementos: [{ tipo: 'texto', texto: 'Probar el MCP de los lienzos' }] } },
+    }, disp.token);
   }
 
   return {

@@ -66,6 +66,45 @@ const RUTAS: Record<string, string> = {
   alerta: 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',
   pc: 'M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 20h8M12 16v4',
 };
+// Iconos de los lienzos (vienen del planner): varias formas en cada uno
+const FORMAS: Record<string, string> = {
+  titulo: '<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
+  texto: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>',
+  lista: '<path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  imagen: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  conjunto: '<path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/>',
+  tarjeta: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 13h6"/><path d="M7 16h4"/>',
+  flecha: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  unir: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
+  seleccionar: '<path d="M5 3a2 2 0 0 0-2 2"/><path d="M9 3h1"/><path d="M14 3h1"/><path d="M3 9v1"/><path d="M3 14v1"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 21h1"/><path d="M21 9v1"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="m12 12 4 10 1.7-4.3L22 16Z"/>',
+  deshacer: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+  rehacer: '<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>',
+  vertodo: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  punto: '<circle cx="12" cy="12" r="4"/>',
+  mapa: '<path d="M14.1 6.1 9.9 3.9a2 2 0 0 0-1.8 0L3.6 6.2A1 1 0 0 0 3 7.1v12.3a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.2a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V5.1a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0Z"/><path d="M15 6v15"/><path d="M9 3v15"/>',
+  paleta: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.7h2c3 0 5.6-2.5 5.6-5.6C22 6 17.5 2 12 2Z"/>',
+  reloj: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  enlace: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  abrir: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  plegado: '<path d="m9 18 6-6-6-6"/>',
+  desplegado: '<path d="m6 9 6 6 6-6"/>',
+  izq: '<path d="M21 6H3"/><path d="M15 12H3"/><path d="M17 18H3"/>',
+  centro: '<path d="M21 6H3"/><path d="M17 12H7"/><path d="M19 18H5"/>',
+  der: '<path d="M21 6H3"/><path d="M21 12H9"/><path d="M21 18H7"/>',
+  recta: '<path d="M4 20 20 4"/>',
+  curva: '<path d="M4 20C4 10 20 14 20 4"/>',
+  angulo: '<path d="M4 20h8V4h8"/>',
+  sinpunta: '<path d="M4 12h16"/>',
+  punta: '<path d="M4 12h15"/><path d="m14 7 6 5-6 5"/>',
+  puntas: '<path d="M5 12h14"/><path d="m10 7-6 5 6 5"/><path d="m14 7 6 5-6 5"/>',
+  lienzo: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6.5" y="7" width="5" height="4" rx="1"/><rect x="12.5" y="13" width="5" height="4" rx="1"/><path d="M9 11v3.5h3.5"/>',
+};
+// El mismo icono como texto HTML, para el lienzo (que dibuja con plantillas de texto)
+export function iconoHtml(nombre: string, clase = '') {
+  const dentro = FORMAS[nombre] ?? `<path d="${RUTAS[nombre] ?? CIRCULO}"/>`;
+  return `<svg viewBox="0 0 24 24" class="icono ${clase}" aria-hidden="true">${dentro}</svg>`;
+}
+
 // Icono de Ergo, a todo color
 export function marca(tam = 16) {
   const img = document.createElement('img');
@@ -82,6 +121,10 @@ export function icono(nombre: string, clase = '') {
   s.setAttribute('viewBox', '0 0 24 24');
   s.setAttribute('class', `icono ${clase}`.trim());
   s.setAttribute('aria-hidden', 'true');
+  if (FORMAS[nombre] && !RUTAS[nombre]) {
+    s.innerHTML = FORMAS[nombre];
+    return s;
+  }
   const p = document.createElementNS(ns, 'path');
   p.setAttribute('d', RUTAS[nombre] ?? CIRCULO);
   s.appendChild(p);
@@ -235,6 +278,29 @@ export function confirmar(titulo: string, texto: string, verbo: string): Promise
     const b = boton(verbo, { tipo: 'principal', grande: true, alPulsar: () => ((si = true), d.cerrar()) });
     d.pie.append(el('span', { clase: 'izquierda' }), boton('Cancelar', { tipo: 'secundario', grande: true, alPulsar: () => d.cerrar() }), b);
     requestAnimationFrame(() => b.focus());
+  });
+}
+
+// Pide un texto corto (un nombre, un pie de imagen). null si se cancela.
+export function pedirTexto(titulo: string, etiqueta: string, valor: string, verbo: string, vacioOk = false): Promise<string | null> {
+  return new Promise((ok) => {
+    let r: string | null = null;
+    const d = dialogo(titulo, '', { estrecho: true, alCerrar: () => ok(r) });
+    const campo = entrada(valor, { id: 'pedir-texto', maxlength: 120, clase: 'campo grande' });
+    const error = el('div', { clase: 'error', role: 'alert', style: 'color:var(--t-atrasada);font-size:var(--t-fs-peq);min-height:16px' });
+    const aceptar = () => {
+      if (!vacioOk && !campo.value.trim()) {
+        error.textContent = 'Escribe algo para continuar.';
+        return campo.focus();
+      }
+      r = campo.value.trim();
+      d.cerrar();
+    };
+    campo.addEventListener('keydown', (e) => e.key === 'Enter' && (e.preventDefault(), aceptar()));
+    d.cuerpo.append(el('label', { clase: 'etiqueta-campo', for: 'pedir-texto' }, etiqueta), campo, error);
+    d.pie.append(el('span', { clase: 'izquierda' }), boton('Cancelar', { tipo: 'secundario', grande: true, alPulsar: () => d.cerrar() }),
+      boton(verbo, { tipo: 'principal', grande: true, alPulsar: aceptar }));
+    requestAnimationFrame(() => (campo.focus(), campo.select()));
   });
 }
 

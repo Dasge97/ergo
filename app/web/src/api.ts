@@ -44,10 +44,13 @@ export const borrar = <T = any>(ruta: string) => api<T>('DELETE', ruta);
 
 // ---------- avisos en directo ----------
 export interface EventoVivo {
-  t: 'cambio' | 'propuestas' | 'bandeja';
+  t: 'cambio' | 'propuestas' | 'bandeja' | 'lienzo';
   lote?: string;
   dispositivo?: string;
   contexto?: boolean;
+  // t: 'lienzo': qué lienzo cambia y sus eventos (los aplica la vista del lienzo)
+  lienzo?: string;
+  eventos?: any[];
 }
 const oyentes = new Set<(e: EventoVivo) => void>();
 export const escuchar = (fn: (e: EventoVivo) => void) => {
@@ -58,7 +61,10 @@ export const escuchar = (fn: (e: EventoVivo) => void) => {
 let ws: WebSocket | null = null;
 export let conectado = false;
 const oyentesConexion = new Set<(c: boolean) => void>();
-export const alCambiarConexion = (fn: (c: boolean) => void) => oyentesConexion.add(fn);
+export const alCambiarConexion = (fn: (c: boolean) => void) => {
+  oyentesConexion.add(fn);
+  return () => oyentesConexion.delete(fn);
+};
 const ponerConexion = (c: boolean) => {
   conectado = c;
   for (const fn of oyentesConexion) fn(c);

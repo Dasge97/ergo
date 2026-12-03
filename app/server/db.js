@@ -135,6 +135,58 @@ CREATE TABLE IF NOT EXISTS avisos_enviados (
   clave TEXT PRIMARY KEY,
   enviado TEXT NOT NULL
 );
+
+-- Lienzos infinitos (adaptados del planner). Ver lienzos.js
+CREATE TABLE IF NOT EXISTS lienzos (
+  id TEXT PRIMARY KEY,
+  nombre TEXT NOT NULL,
+  estilo TEXT NOT NULL DEFAULT '{}',
+  creado TEXT NOT NULL,
+  actualizado TEXT NOT NULL
+);
+-- tipo: titulo, texto, lista, imagen, conjunto, punto. Un conjunto con proyecto_id es la tarjeta de ese proyecto
+CREATE TABLE IF NOT EXISTS lienzo_elementos (
+  id TEXT PRIMARY KEY,
+  lienzo_id TEXT NOT NULL REFERENCES lienzos(id) ON DELETE CASCADE,
+  tipo TEXT NOT NULL,
+  padre_id TEXT,
+  proyecto_id TEXT REFERENCES proyectos(id) ON DELETE SET NULL,
+  x REAL NOT NULL,
+  y REAL NOT NULL,
+  w REAL NOT NULL,
+  h REAL NOT NULL,
+  datos TEXT NOT NULL,
+  estilo TEXT NOT NULL DEFAULT '{}',
+  z INTEGER NOT NULL DEFAULT 0,
+  creado TEXT NOT NULL,
+  actualizado TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS lienzo_elementos_lienzo ON lienzo_elementos(lienzo_id);
+-- un proyecto tiene como mucho una tarjeta entre todos los lienzos
+CREATE UNIQUE INDEX IF NOT EXISTS lienzo_elementos_proyecto ON lienzo_elementos(proyecto_id) WHERE proyecto_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS lienzo_conexiones (
+  id TEXT PRIMARY KEY,
+  lienzo_id TEXT NOT NULL REFERENCES lienzos(id) ON DELETE CASCADE,
+  desde TEXT NOT NULL,
+  hasta TEXT NOT NULL,
+  texto TEXT NOT NULL DEFAULT '',
+  flecha INTEGER NOT NULL DEFAULT 1,
+  estilo TEXT NOT NULL DEFAULT '{}',
+  creado TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS lienzo_conexiones_lienzo ON lienzo_conexiones(lienzo_id);
+-- Lo que hacen en un lienzo las sesiones de Claude de fuera de Ergo: se marca como novedad y se puede deshacer.
+-- paso: { el: [[id, fila de antes o null]], cx: [[id, fila de antes o null]] }
+CREATE TABLE IF NOT EXISTS lienzo_novedades (
+  id TEXT PRIMARY KEY,
+  lienzo_id TEXT NOT NULL REFERENCES lienzos(id) ON DELETE CASCADE,
+  dispositivo_id TEXT,
+  resumen TEXT NOT NULL,
+  paso TEXT NOT NULL,
+  visto INTEGER NOT NULL DEFAULT 0,
+  creado TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS lienzo_novedades_lienzo ON lienzo_novedades(lienzo_id);
 `;
 
 export function abrirBase(ruta) {

@@ -9,7 +9,34 @@ import { escritorio } from '../escritorio';
 import { hoy, haceTiempo, fechaCorta } from '../fechas';
 import { filaNueva } from './comun';
 import { navegar, type Contexto, type Pantalla } from '../marco';
+import { api as apiLienzos } from '../lienzo/api';
 import type { Proyecto, Tarea, Nota, Evento, EstadoProyecto } from '../tipos';
+
+// Lleva a la tarjeta del proyecto en su lienzo; si no tiene, deja elegir en qué lienzo ponerla
+async function irALaTarjeta(proyectoId: string, boton: HTMLElement) {
+  try {
+    const t = (await apiLienzos.tarjetas()).tarjetas.find((x) => x.proyecto_id === proyectoId);
+    if (t) return navegar(`/lienzos/${t.lienzo_id}?ver=${t.id}`);
+    const { lienzos } = await apiLienzos.lienzos();
+    if (!lienzos.length) return aviso('Todavía no hay lienzos. Crea uno en Lienzos y pon allí la tarjeta.', 'info');
+    menu([
+      { texto: 'Poner la tarjeta en…', desactivado: true },
+      ...lienzos.map((l) => ({
+        texto: l.nombre,
+        fn: async () => {
+          try {
+            const r = await apiLienzos.crear(l.id, { tipo: 'conjunto', proyecto: proyectoId });
+            navegar(`/lienzos/${l.id}?ver=${r.resultado.id}`);
+          } catch (e: any) {
+            aviso(e.message, 'error');
+          }
+        },
+      })),
+    ], boton);
+  } catch (e: any) {
+    aviso(e.message, 'error');
+  }
+}
 
 const NOMBRE_ESTADO: Record<EstadoProyecto, string> = { activo: 'activo', parado: 'parado', cerrado: 'cerrado' };
 
@@ -104,6 +131,9 @@ export function pantallaProyecto(ctx: Contexto, id: string): Pantalla {
     separadorBarra(),
     botonEstado,
     botonIcono('editar', 'Editar proyecto', { alPulsar: () => p && editarProyecto(p) }));
+  const botonLienzo = botonIcono('lienzo', 'Ver su tarjeta en el lienzo');
+  botonLienzo.addEventListener('click', () => void irALaTarjeta(id, botonLienzo));
+  ctx.herramientas.append(botonLienzo);
   if (esc) ctx.herramientas.append(botonIcono('carpeta', 'Carpeta del proyecto en este PC (el agente la puede leer)', { alPulsar: async () => {
       const r = await esc.carpetas.elegir(id, carpeta ?? undefined);
       if (r) aviso('Carpeta guardada. El agente ya puede leer este proyecto.');
@@ -129,8 +159,7 @@ export function pantallaProyecto(ctx: Contexto, id: string): Pantalla {
       ].filter(Boolean).join(' · ')),
       el('div', { clase: 'datos' },
         p.alias.length ? el('span', null, `Alias: ${p.alias.join(', ')}`) : null,
-        esc ? el('span', { style: 'display:flex;gap:6px;align-items:center' }, icono('carpeta', 'i12'), carpeta ? el('span', { clase: 'mono' }, carpeta) : 'sin carpeta en este PC') : null,
-        p.planner ? el('a', { href: p.planner, target: '_blank', rel: 'noopener' }, 'Abrir en el planner') : null));
+        esc ? el('span', { style: 'display:flex;gap:6px;align-items:center' }, icono('carpeta', 'i12'), carpeta ? el('span', { clase: 'mono' }, carpeta) : 'sin carpeta en este PC') : null));
   }
 
   async function cargar() {

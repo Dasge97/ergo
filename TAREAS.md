@@ -118,6 +118,16 @@ Diseño de VSD en `docs/vsd/`. Decisiones en PLAN.md, «Rediseño: estación de 
 - [x] 8.4 Atajos solo al pasar el ratón por los botones.
 - [x] 8.5 Icono nuevo en la web, la aplicación y el instalador. Aplicación de escritorio 1.1.2.
 
+## Fase 9 - Lienzos dentro de Ergo
+
+Decisiones en PLAN.md, «Lienzos dentro de Ergo».
+
+- [x] 9.1 Tablas `lienzos`, `elementos` y `conexiones`; tarjeta de proyecto (un proyecto, una tarjeta); API y cambios en directo. Pruebas del servidor.
+- [x] 9.2 Pestaña «Lienzos»: lista de lienzos en el árbol, lienzo infinito adaptado del planner al diseño de Ergo, tarjeta con las tareas abiertas y el próximo evento.
+- [x] 9.3 Herramientas del MCP por proyecto, con nombres exactos y la doble comprobación. Propuestas del chat con la ruta completa en la ventanita. Novedades de las sesiones de fuera. Pruebas del agente con frases difíciles.
+- [x] 9.4 «Ver en el lienzo» desde la ficha del proyecto y abrir el proyecto desde su tarjeta. Retirar el campo `proyectos.planner`.
+- [x] 9.5 Desplegar el servidor, publicar la aplicación de escritorio 1.3.0 y pasar los cambios a la copia pública.
+
 ## Más adelante, fuera de la primera versión
 
 - Móvil.
