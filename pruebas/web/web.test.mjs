@@ -289,14 +289,15 @@ test('versiones: la barra de abajo enseña la versión y abre los cambios de cad
   await p.keyboard.press('Escape');
 });
 
-test('versiones: tras actualizarse avisa hasta pulsar «Vale»', async () => {
+test('versiones: tras actualizarse, una ventana con lo nuevo que sale hasta cerrarla', async () => {
   await p.evaluate(() => localStorage.setItem('version-vista', '1.0.0'));
   await p.reload();
-  await p.waitForSelector('.franja >> text=Ergo se ha actualizado');
+  await p.waitForSelector('.dialogo >> text=Ergo se ha actualizado a la versión');
+  await p.waitForSelector('.aviso-version li');
   await p.reload();
-  await p.waitForSelector('.franja >> text=Ergo se ha actualizado');
-  await p.click('.franja >> text=Vale');
-  await esperar(async () => !(await p.$('.franja')));
+  await p.waitForSelector('.dialogo >> text=Ergo se ha actualizado a la versión');
+  await p.click('.dialogo-pie >> text=Vale');
+  await esperar(async () => !(await p.$('.dialogo')));
   // sin franjas, la barra de estado sigue abajo del todo
   const abajo = await p.evaluate(() => innerHeight - document.querySelector('.barra-estado').getBoundingClientRect().bottom);
   assert.ok(Math.abs(abajo) < 2, `la barra de estado está a ${abajo} px del borde de abajo`);
@@ -304,14 +305,14 @@ test('versiones: tras actualizarse avisa hasta pulsar «Vale»', async () => {
   await p.waitForSelector('.lateral');
   await p.waitForTimeout(500);
   assert.equal(await p.$('.franja'), null);
+  assert.equal(await p.$('.dialogo'), null);
 });
 
 test('versiones: si el servidor tiene una versión nueva de la web, ofrece recargar', async () => {
   await p.route('**/version.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: '9.9.9' }) }));
   await p.reload();
-  await p.waitForSelector('.franja >> text=Hay una versión nueva de Ergo (9.9.9)');
-  await p.waitForSelector('.franja.urgente >> text=Actualizar');
-  await p.waitForSelector('.barra-estado .actualizar >> text=Actualizar a 9.9.9');
+  await p.waitForSelector('.franja.urgente >> text=Hay una actualización de Ergo lista');
+  await p.waitForSelector('.barra-estado .actualizar >> text=Actualizar');
   await p.unroute('**/version.json*');
   await p.reload();
   await p.waitForSelector('.lateral');

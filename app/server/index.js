@@ -122,7 +122,7 @@ function servirWeb(res, pathname) {
   let ruta = path.join(WEB, limpio);
   if (!ruta.startsWith(WEB)) return enviar(res, 404, { error: 'no encontrado' });
   if (!fs.existsSync(ruta) || fs.statSync(ruta).isDirectory()) ruta = path.join(WEB, 'index.html');
-  const cache = ruta.includes(`${path.sep}assets${path.sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache';
+  const cache = ruta.includes(`${path.sep}assets${path.sep}`) ? 'public, max-age=31536000, immutable' : 'no-store';
   servirFichero(res, ruta, cache);
 }
 

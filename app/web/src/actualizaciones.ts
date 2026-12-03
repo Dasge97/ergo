@@ -4,7 +4,8 @@
 // - Aplicación de escritorio nueva: la descarga el proceso de Electron (main.cjs). «Actualizar» la cierra, la
 //   instala y la vuelve a abrir. Con la ventana escondida se instala sola.
 // - Cada instalador nuevo lleva la misma versión que la web de ese momento: el número siempre cuadra.
-// - Tras actualizarse, una franja dice la versión nueva hasta que se pulsa «Vale».
+// - Tras actualizarse, una ventana pequeña en medio enseña lo nuevo de esa versión. Sale cada vez que se abre Ergo
+//   hasta que se cierra; cerrada, no vuelve hasta la siguiente versión.
 // - La versión va en la barra de estado; al pulsarla se abre la lista de cambios (cambios.ts).
 import { el, boton, dialogo, aviso, vaciar } from './ui';
 import { get, alCambiarConexion } from './api';
@@ -39,7 +40,7 @@ function ponerFranja(clave: string, contenido: HTMLElement | null) {
     zona.append(contenido);
   }
 }
-// tipo: 'urgente' (hay que actualizar, naranja) o 'info' (ya actualizado, verde azulado)
+// tipo: 'urgente' (hay que actualizar, naranja) o 'info' (verde azulado)
 const franja = (tipo: 'urgente' | 'info', texto: string, ...botones: HTMLElement[]) =>
   el('div', { clase: `franja ${tipo}`, role: 'status' }, el('span', { clase: 't' }, texto), ...botones);
 
@@ -66,29 +67,33 @@ async function actualizar() {
   location.reload();
 }
 
-// Lo que se ve: la franja de arriba y, en la barra de estado, la versión y el botón «Actualizar»
+// Lo que se ve: la franja de arriba y, en la barra de estado, la versión y el botón «Actualizar».
+// Sin números en el aviso: la web puede ser ya la nueva mientras falta instalar la aplicación.
 function pintar() {
-  const nueva = appNueva ?? webNueva;
-  ponerFranja('actualizar', nueva
-    ? franja('urgente', `Hay una versión nueva de Ergo (${nueva}).${appNueva ? ' Ergo se cerrará y se abrirá ya actualizado.' : ''} Si no actualizas ahora, se hará sola cuando escondas la ventana.`,
+  const hay = !!(appNueva || webNueva);
+  ponerFranja('actualizar', hay
+    ? franja('urgente', `Hay una actualización de Ergo lista.${appNueva ? ' Ergo se cerrará y se abrirá ya actualizado.' : ''} Si no actualizas ahora, se hará sola cuando escondas la ventana.`,
       boton('Actualizar', { tipo: 'principal', alPulsar: actualizar }))
     : null);
   vaciar(barra,
     el('button', { type: 'button', clase: 'version', title: 'Ver los cambios de cada versión', on: { click: verCambios } }, `Ergo ${VERSION}`),
-    nueva ? el('button', { type: 'button', clase: 'actualizar', title: `Actualizar a la versión ${nueva}`, on: { click: actualizar } }, `Actualizar a ${nueva}`)
-      : appDescargando ? el('span', { clase: 'descargando' }, `Descargando ${appDescargando}…`) : null);
+    hay ? el('button', { type: 'button', clase: 'actualizar', title: 'Instalar la actualización', on: { click: actualizar } }, 'Actualizar')
+      : appDescargando ? el('span', { clase: 'descargando' }, 'Descargando una actualización…') : null);
 }
 
-// ---------- aviso tras actualizarse ----------
+// ---------- aviso tras actualizarse: ventana pequeña con lo nuevo de esta versión ----------
 function avisarVersionNueva() {
   const vista = localStorage.getItem(VISTA);
   if (vista === VERSION) return;
-  ponerFranja('nueva', franja('info', vista ? `Ergo se ha actualizado: ahora usas la versión ${VERSION}.` : `Estás usando Ergo ${VERSION}.`,
-    boton('Ver los cambios', { tipo: 'secundario', alPulsar: verCambios }),
-    boton('Vale', { tipo: 'principal', alPulsar: () => {
-      localStorage.setItem(VISTA, VERSION);
-      ponerFranja('nueva', null);
-    } })));
+  // la primera vez que se usa Ergo no hay nada que avisar
+  if (!vista) return localStorage.setItem(VISTA, VERSION);
+  const v = CAMBIOS.find((x) => x.version === VERSION);
+  // al cerrarla de cualquier forma, no vuelve hasta la siguiente versión
+  const d = dialogo(`Ergo se ha actualizado a la versión ${VERSION}`, 'Lo nuevo de esta versión:', { estrecho: true, alCerrar: () => localStorage.setItem(VISTA, VERSION) });
+  d.cuerpo.classList.add('aviso-version');
+  d.cuerpo.append(el('ul', null, (v?.cambios ?? []).map((c) => el('li', null, c))));
+  d.pie.append(el('span', { clase: 'izquierda' }, boton('Todos los cambios', { tipo: 'secundario', alPulsar: () => (d.cerrar(), verCambios()) })),
+    boton('Vale', { tipo: 'principal', grande: true, alPulsar: () => d.cerrar() }));
 }
 
 // ---------- versión nueva de la web en el servidor ----------

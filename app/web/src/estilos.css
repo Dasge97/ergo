@@ -485,3 +485,5 @@ input.prop-fecha { border: 1px solid var(--t-borde); border-radius: var(--t-radi
 .lista-cambios h3 .fecha { font-weight: 400; color: var(--t-texto-sec); font-size: var(--t-fs-peq); }
 .lista-cambios .app { font-size: var(--t-fs-peq); color: var(--t-texto-sec); margin-top: 2px; }
 .lista-cambios ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+/* ventana pequeña tras actualizarse: lo nuevo de esta versión */
+.aviso-version ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; user-select: text; }

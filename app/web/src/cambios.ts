@@ -13,6 +13,14 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '1.4.3',
+    fecha: '2026-12-03',
+    cambios: [
+      'Después de actualizarse, Ergo enseña lo nuevo en una ventana pequeña. Sale cada vez que abres Ergo hasta que la cierras.',
+      'El aviso de actualización ya no repite el número de versión: solo dice que hay una lista para instalar.',
+    ],
+  },
+  {
     version: '1.4.2',
     fecha: '2026-12-03',
     app: '1.4.2',
