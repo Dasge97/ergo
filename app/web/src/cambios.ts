@@ -13,6 +13,11 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '1.4.1',
+    fecha: '2026-12-03',
+    cambios: ['La barra de abajo ya no sube a media pantalla al pulsar «Vale» en la franja de la versión nueva.'],
+  },
+  {
     version: '1.4.0',
     fecha: '2026-12-03',
     app: '1.4.0',

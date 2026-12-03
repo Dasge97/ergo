@@ -65,9 +65,12 @@ function crearVentana(mostrar) {
       ventana.hide();
     }
   });
-  // con una versión nueva ya descargada, esconder la ventana la instala
-  ventana.on('hide', () => instalarSiEscondida());
-  ventana.on('minimize', () => instalarSiEscondida());
+  // con una versión nueva ya descargada, esconder la ventana la instala. Solo cuenta lo que hace el usuario:
+  // al arrancar, la ventana tampoco se ve durante un momento y no por eso está escondida.
+  ventana.on('hide', () => ((escondidaPorUsuario = true), instalarSiEscondida()));
+  ventana.on('minimize', () => ((escondidaPorUsuario = true), instalarSiEscondida()));
+  ventana.on('show', () => (escondidaPorUsuario = false));
+  ventana.on('restore', () => (escondidaPorUsuario = false));
   // los enlaces de fuera se abren en el navegador
   ventana.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) shell.openExternal(url);
@@ -238,6 +241,8 @@ agente.on('evento', (ev) => ventana?.webContents.send('chat-evento', ev));
 // «Reiniciar ahora» y la instalación espera a que escondas la ventana.
 let actualizador = null;
 let descargada = null; // { version } de la versión nueva ya descargada
+let escondidaPorUsuario = false; // la ventana está escondida o minimizada porque el usuario la ha cerrado
+const INTENTO = () => path.join(app.getPath('userData'), 'intento-actualizacion.json');
 const MARCA_OCULTO = () => path.join(app.getPath('userData'), 'abrir-oculto');
 function buscarActualizaciones(avisarSiNada = false) {
   if (!app.isPackaged) return;
@@ -265,6 +270,21 @@ function buscarActualizaciones(avisarSiNada = false) {
 // Instala ya la versión descargada. oculto: al volver a abrirse, se queda junto al reloj sin enseñar la ventana.
 function instalarAhora(oculto) {
   if (!descargada || !actualizador) return false;
+  // si la misma versión ya se intentó instalar sola dos veces y seguimos en la vieja, no se insiste:
+  // queda la franja con «Reiniciar ahora» (así no puede repetirse un cierre tras otro)
+  let intento = { version: descargada.version, veces: 0 };
+  try {
+    const previo = JSON.parse(fs.readFileSync(INTENTO(), 'utf8'));
+    if (previo.version === descargada.version) intento = previo;
+  } catch {
+    /* primer intento */
+  }
+  if (oculto && intento.veces >= 2) return false;
+  try {
+    fs.writeFileSync(INTENTO(), JSON.stringify({ version: intento.version, veces: intento.veces + 1 }));
+  } catch {
+    /* sin registro del intento */
+  }
   try {
     if (oculto) fs.writeFileSync(MARCA_OCULTO(), descargada.version);
   } catch {
@@ -277,9 +297,8 @@ function instalarAhora(oculto) {
   return true;
 }
 function instalarSiEscondida() {
-  if (!descargada || agente.ocupado) return false;
-  const escondida = !ventana || !ventana.isVisible() || ventana.isMinimized();
-  return escondida ? instalarAhora(true) : false;
+  if (!descargada || agente.ocupado || !escondidaPorUsuario) return false;
+  return instalarAhora(true);
 }
 manejar('actualizacion-estado', () => descargada);
 manejar('actualizacion-instalar', () => {
@@ -298,6 +317,15 @@ app.whenReady().then(() => {
     /* sin marca */
   }
   const oculto = process.argv.includes('--oculto') || trasActualizar;
+  // arrancada escondida (con Windows o tras actualizarse): cuenta como escondida por el usuario
+  escondidaPorUsuario = oculto;
+  // ya en la versión que se intentaba instalar: se borra el registro de intentos
+  try {
+    const previo = JSON.parse(fs.readFileSync(INTENTO(), 'utf8'));
+    if (previo.version === app.getVersion()) fs.rmSync(INTENTO(), { force: true });
+  } catch {
+    /* sin intentos */
+  }
   // la primera vez, arranca con Windows
   const marca = path.join(app.getPath('userData'), 'instalado');
   if (!fs.existsSync(marca)) {

@@ -24,7 +24,6 @@ function ponerFranja(clave: string, contenido: HTMLElement | null) {
     franjas.set(clave, contenido);
     zona.append(contenido);
   }
-  zona.classList.toggle('oculto', !franjas.size);
 }
 const franja = (texto: string, ...botones: HTMLElement[]) =>
   el('div', { clase: 'franja', role: 'status' }, el('span', { clase: 't' }, texto), ...botones);
@@ -104,8 +103,9 @@ function pintarApp(e: { version: string } | null) {
 }
 
 export async function montarActualizaciones(contenedor: HTMLElement, alCambiarVersion: () => void) {
+  // la zona siempre está en la ventana (vacía no ocupa nada): si se escondiera, la rejilla de la ventana
+  // perdería una fila y la barra de estado subiría a media pantalla
   zona = contenedor;
-  zona.classList.add('oculto');
   const esc = escritorio();
   if (esc) {
     try {

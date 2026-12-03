@@ -297,6 +297,9 @@ test('versiones: tras actualizarse avisa hasta pulsar «Vale»', async () => {
   await p.waitForSelector('.franja >> text=Ergo se ha actualizado');
   await p.click('.franja >> text=Vale');
   await esperar(async () => !(await p.$('.franja')));
+  // sin franjas, la barra de estado sigue abajo del todo
+  const abajo = await p.evaluate(() => innerHeight - document.querySelector('.barra-estado').getBoundingClientRect().bottom);
+  assert.ok(Math.abs(abajo) < 2, `la barra de estado está a ${abajo} px del borde de abajo`);
   await p.reload();
   await p.waitForSelector('.lateral');
   await p.waitForTimeout(500);
