@@ -18,7 +18,7 @@ Escribe como en un papel, un agente con tu Claude Code lo ordena y tú lo confir
 [![TypeScript](https://img.shields.io/badge/TypeScript-Vite-3178C6?logo=typescript&logoColor=white)](https://vite.dev)
 [![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agente%20%2B%20MCP-D97757?logo=claude&logoColor=white)](https://docs.anthropic.com/en/docs/claude-code)
-[![Licencia](https://img.shields.io/badge/licencia-uso%20personal-lightgrey)](#licencia)
+[![Licencia](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 [![Último cambio](https://img.shields.io/github/last-commit/Dasge97/ergo?label=%C3%BAltimo%20cambio)](https://github.com/Dasge97/ergo/commits/main)
 
 <img src="docs/img/portada.png" alt="Ventana de Ergo. Arriba, la barra de título con los menús Archivo, Edición, Ver y Agente, el buscador y el botón Apuntar. A la izquierda, la navegación y el árbol de proyectos. En el centro, la lista de Hoy agrupada en Para revisar, Atrasadas, Hoy y Hechas hoy, con una tarea seleccionada. A la derecha, el detalle de esa tarea y el chat con el agente. Abajo, la barra de estado." width="100%">
@@ -169,4 +169,4 @@ están en [pruebas/RESULTADOS.md](pruebas/RESULTADOS.md).
 
 ## Licencia
 
-Proyecto personal. Todos los derechos reservados.
+MIT. Consulta el fichero [LICENSE](LICENSE).

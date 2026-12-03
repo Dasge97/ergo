@@ -18,7 +18,7 @@ Write it down like on paper, an agent running on your Claude Code sorts it out, 
 [![TypeScript](https://img.shields.io/badge/TypeScript-Vite-3178C6?logo=typescript&logoColor=white)](https://vite.dev)
 [![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20%2B%20MCP-D97757?logo=claude&logoColor=white)](https://docs.anthropic.com/en/docs/claude-code)
-[![License](https://img.shields.io/badge/license-personal%20use-lightgrey)](#license)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/Dasge97/ergo?label=last%20commit)](https://github.com/Dasge97/ergo/commits/main)
 
 <img src="docs/img/portada.png" alt="The Ergo window. At the top, the title bar with the File, Edit, View and Agent menus, the search box and the Add button. On the left, navigation and the project tree. In the middle, the Today list grouped into To review, Overdue, Today and Done today, with one task selected. On the right, that task's details and the chat with the agent. At the bottom, the status bar." width="100%">
@@ -168,4 +168,4 @@ The full design and decisions are in [PLAN.md](PLAN.md). The measurements taken 
 
 ## License
 
-Personal project. All rights reserved.
+MIT. See [LICENSE](LICENSE).
