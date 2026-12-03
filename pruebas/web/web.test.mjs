@@ -207,7 +207,7 @@ test('ajustes: reglas, tipo nuevo y tema oscuro', async () => {
   await p.fill('.dialogo .form-dialogo input >> nth=0', 'compra');
   await p.fill('.dialogo textarea', 'Una nota por cosa que comprar');
   await p.click('.dialogo-pie >> text=Crear tipo');
-  await p.waitForSelector('td >> text=compra');
+  await p.waitForSelector('.aj-fila >> text=compra');
   await p.click('.ajustes-menu >> text=Aspecto');
   await p.click('[role=radio] >> text=Oscuro');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark');

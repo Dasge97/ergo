@@ -13,6 +13,18 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '1.6.0',
+    fecha: '2026-12-03',
+    app: '1.6.0',
+    cambios: [
+      'Ajustes nuevos, como la Configuración de Windows: secciones a la izquierda y opciones ordenadas en recuadros. Lo que cambias se guarda al momento.',
+      'Al abrir Ergo sale el logo con una barra de carga hasta que la ventana está lista.',
+      'Siempre ves en qué paso está la actualización: buscando, descargando con su porcentaje, lista, instalando o al día. Abajo junto a la versión y en Ajustes → Aplicación.',
+      'Ya no sale «se ha actualizado» mientras aún falta instalar algo.',
+      'En Ajustes → Aplicación puedes elegir si Ergo se abre al iniciar Windows.',
+    ],
+  },
+  {
     version: '1.5.0',
     fecha: '2026-12-03',
     app: '1.5.0',

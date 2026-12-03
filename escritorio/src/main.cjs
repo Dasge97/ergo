@@ -57,7 +57,14 @@ function crearVentana(mostrar) {
     },
   });
   ventana.loadURL(`${sesion.SERVIDOR}/hoy`);
-  ventana.once('ready-to-show', () => mostrar && ventana.show());
+  // con la ventana a la vista: primero la pantalla de carga, y la ventana cuando la web avisa de que está pintada
+  // (o, si no avisa, poco después de cargar; como mucho 15 segundos)
+  if (mostrar) {
+    esperandoLista = true;
+    crearCarga();
+    setTimeout(enseñarPrincipal, 15_000);
+    ventana.webContents.once('did-finish-load', () => setTimeout(enseñarPrincipal, 4_000));
+  }
   // cerrar la ventana la esconde: la aplicación sigue junto al reloj
   ventana.on('close', (e) => {
     if (!saliendo) {
@@ -88,7 +95,32 @@ function crearVentana(mostrar) {
     ventana.loadFile(path.join(__dirname, 'sin-conexion.html'), { query: { url } });
   });
 }
+// ---------- pantalla de carga ----------
+let carga = null;
+let esperandoLista = false;
+function crearCarga() {
+  carga = new BrowserWindow({
+    width: 320, height: 220, frame: false, resizable: false, movable: false, minimizable: false, maximizable: false,
+    show: false, center: true, skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#fbfbfc', icon: ICONO, title: 'Ergo',
+    webPreferences: { sandbox: true, contextIsolation: true },
+  });
+  carga.loadFile(path.join(__dirname, 'carga.html'));
+  carga.once('ready-to-show', () => carga?.show());
+  carga.on('closed', () => (carga = null));
+}
+function enseñarPrincipal() {
+  if (!esperandoLista) return;
+  esperandoLista = false;
+  if (ventana && !ventana.isDestroyed()) {
+    ventana.show();
+    ventana.focus();
+  }
+  if (carga && !carga.isDestroyed()) carga.destroy();
+}
+manejar('ventana-lista', () => enseñarPrincipal());
+
 function mostrarVentana() {
+  if (esperandoLista) return enseñarPrincipal();
   if (!ventana) crearVentana(true);
   if (ventana.isMinimized()) ventana.restore();
   ventana.show();
@@ -243,51 +275,69 @@ agente.on('evento', (ev) => ventana?.webContents.send('chat-evento', ev));
 // - Si estás usándola, la web enseña «Actualizar». Al pulsarlo, si aún no está descargada se descarga con su
 //   progreso y después se cierra, se instala y se vuelve a abrir a la vista.
 let actualizador = null;
+// En qué paso está la actualización, para que la web lo enseñe siempre:
+// buscando, descargando (con progreso), lista (descargada), instalando, al-dia, error
+let fase = null;
 let disponible = null; // versión nueva que hay en el servidor
 let progreso = 0; // % descargado
+let mensajeError = '';
 let descargada = null; // { version } de la versión nueva ya descargada
 let instalarAlDescargar = false; // el usuario ha pulsado «Actualizar» antes de que terminara la descarga
 let escondidaPorUsuario = false; // la ventana está escondida o minimizada porque el usuario la ha cerrado
 const INTENTO = () => path.join(app.getPath('userData'), 'intento-actualizacion.json');
 const MARCA_OCULTO = () => path.join(app.getPath('userData'), 'abrir-oculto');
-// Lo que ve la web. `version` está también en las aplicaciones 1.4.x, que solo lo mandaban ya descargada.
-const estadoActualizacion = () => (disponible ? { version: disponible, descargada: !!descargada, progreso } : null);
-const avisarWeb = () => ventana?.webContents.send('actualizacion', estadoActualizacion());
-function buscarActualizaciones(avisarSiNada = false) {
+// Lo que ve la web. `version`, `descargada` y `progreso` los entiende también la web 1.5.0.
+const estadoActualizacion = () =>
+  fase ? { fase, version: disponible ?? undefined, descargada: !!descargada, progreso, mensaje: mensajeError || undefined, instalarAlDescargar } : null;
+const ponerFase = (f) => {
+  fase = f;
+  ventana?.webContents.send('actualizacion', estadoActualizacion());
+};
+const ventanaVisible = () => !!ventana && ventana.isVisible() && !ventana.isMinimized();
+function buscarActualizaciones(aMano = false) {
   if (!app.isPackaged) return;
   try {
     actualizador ??= require('electron-updater').autoUpdater;
   } catch {
     return;
   }
+  // ya descargada: no hace falta buscar otra vez
+  if (descargada) return ponerFase('lista');
   actualizador.autoDownload = true;
   actualizador.autoInstallOnAppQuit = true;
   actualizador.removeAllListeners();
+  actualizador.on('checking-for-update', () => {
+    mensajeError = '';
+    ponerFase('buscando');
+  });
   actualizador.on('update-available', (info) => {
     disponible = info.version;
-    avisarWeb();
+    progreso = 0;
+    ponerFase('descargando');
   });
   actualizador.on('download-progress', (p) => {
     progreso = Math.floor(p.percent ?? 0);
-    avisarWeb();
+    ponerFase('descargando');
   });
   actualizador.on('update-downloaded', (info) => {
     disponible = info.version;
     descargada = { version: info.version };
     progreso = 100;
-    avisarWeb();
+    ponerFase('lista');
     if (instalarAlDescargar) return void instalarAhora(false);
-    if (!instalarSiEscondida() && (!ventana || !ventana.isVisible())) {
+    if (!instalarSiEscondida() && !ventanaVisible()) {
       new Notification({ title: 'Ergo', body: `La versión ${info.version} se instalará en cuanto Ergo esté libre.`, icon: ICONO }).show();
     }
   });
   actualizador.on('update-not-available', () => {
-    if (avisarSiNada) new Notification({ title: 'Ergo', body: `Tienes la última versión (${app.getVersion()}).`, icon: ICONO }).show();
+    ponerFase('al-dia');
+    if (aMano && !ventanaVisible()) new Notification({ title: 'Ergo', body: `Estás al día: tienes la versión ${app.getVersion()}.`, icon: ICONO }).show();
   });
   actualizador.on('error', (e) => {
     instalarAlDescargar = false;
-    ventana?.webContents.send('actualizacion-error', e.message);
-    if (avisarSiNada) new Notification({ title: 'Ergo', body: `No se han podido buscar actualizaciones: ${e.message}` }).show();
+    mensajeError = String(e?.message ?? e).split('\n')[0].slice(0, 200);
+    ponerFase('error');
+    if (aMano && !ventanaVisible()) new Notification({ title: 'Ergo', body: `No se han podido buscar actualizaciones: ${mensajeError}`, icon: ICONO }).show();
   });
   actualizador.checkForUpdates().catch(() => {});
 }
@@ -314,6 +364,7 @@ function instalarAhora(oculto) {
   } catch {
     /* sin la marca, se abrirá con la ventana a la vista */
   }
+  ponerFase('instalando');
   saliendo = true;
   agente.parar();
   // instalación silenciosa y vuelta a abrir al terminar
@@ -330,7 +381,16 @@ manejar('actualizacion-instalar', () => {
   if (descargada) return void instalarAhora(false);
   if (!app.isPackaged) throw new Error('En desarrollo no hay actualizaciones.');
   instalarAlDescargar = true;
-  buscarActualizaciones();
+  // si ya se está descargando, al terminar se instala; si no, se busca y se descarga
+  if (fase !== 'descargando') buscarActualizaciones();
+  else ponerFase('descargando');
+});
+manejar('actualizacion-buscar', () => buscarActualizaciones(true));
+// abrir Ergo al iniciar Windows
+manejar('inicio-estado', () => app.getLoginItemSettings().openAtLogin);
+manejar('inicio-poner', (si) => {
+  ponerInicio(!!si);
+  pintarMenu();
 });
 
 // ---------- arranque ----------

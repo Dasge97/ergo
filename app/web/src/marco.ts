@@ -126,7 +126,7 @@ function mostrar() {
     case 'notas': pantalla = pantallaNotas(ctx); break;
     case 'lienzos': pantalla = pantallaLienzos(ctx, a); break;
     case 'buscar': pantalla = pantallaBuscar(ctx); break;
-    case 'ajustes': pantalla = pantallaAjustes(ctx, (a as any) || 'agente'); break;
+    case 'ajustes': pantalla = pantallaAjustes(ctx, (a as any) || 'aplicacion'); break;
     default: pantalla = pantallaHoy(ctx);
   }
   void b;

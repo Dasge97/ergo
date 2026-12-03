@@ -1,13 +1,12 @@
 // Actualizaciones de Ergo, vistas desde la ventana. Una sola actualización para todo Ergo, como en VS Code:
 // cada versión publica la web y la aplicación de escritorio con el mismo número (cambios.ts y
 // escritorio/package.json), y los scripts de publicar no dejan hacerlo si no coinciden.
-// - El servidor dice su versión en version.json. Si es más nueva que la de esta ventana o que la de la
-//   aplicación, sale «Actualizar» arriba y en la barra de estado, y no se quita hasta actualizar.
-// - «Actualizar»: si la aplicación es más vieja, la descarga (con su progreso), se cierra, se instala y se vuelve
-//   a abrir (main.cjs). Si solo la ventana es más vieja, se recarga.
-// - Con la ventana escondida se hace solo.
+// - Siempre se ve en qué paso está: buscando, descargando (con %), lista, instalando, al día o error. En la barra
+//   de estado, junto a la versión, y en Ajustes → Aplicación.
+// - Si hay una versión nueva lista, franja naranja con «Actualizar» y «Actualizar» en la barra de estado.
+// - «Actualizar»: si la aplicación es más vieja, la descarga, se cierra, se instala y se vuelve a abrir
+//   (main.cjs). Si solo la ventana es más vieja, se recarga. Con la ventana escondida se hace solo.
 // - Tras actualizarse, una ventana pequeña enseña lo nuevo de esa versión hasta que se cierra.
-// - La versión va en la barra de estado; al pulsarla se abre la lista de cambios.
 import { el, boton, dialogo, aviso, vaciar } from './ui';
 import { alCambiarConexion } from './api';
 import { escritorio, type EstadoActualizacion } from './escritorio';
@@ -20,8 +19,10 @@ let barra: HTMLElement;
 let franjaActual: HTMLElement | null = null;
 let servidor: string | null = null; // versión que tiene el servidor
 let versionApp: string | null = null; // versión de la aplicación de escritorio instalada
-let estadoApp: EstadoActualizacion | null = null; // lo que cuenta la aplicación de la versión nueva
-let actualizando = false; // se ha pulsado «Actualizar» y la aplicación está descargando o instalando
+let estadoApp: EstadoActualizacion | null = null; // en qué paso está la aplicación
+let pulsado = false; // se ha pulsado «Actualizar» y la aplicación está descargando o instalando
+let aDia: number | null = null; // cuándo se supo que está al día (se enseña un rato)
+const oyentes = new Set<() => void>();
 
 // 1.4.10 > 1.4.9
 export function mayor(a: string, b: string) {
@@ -30,7 +31,6 @@ export function mayor(a: string, b: string) {
   for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
   return false;
 }
-
 // La versión más nueva que se conoce: la del servidor o la que ha encontrado la aplicación
 function objetivo() {
   const v = [servidor, estadoApp?.version].filter((x): x is string => !!x);
@@ -44,7 +44,64 @@ const webAtras = () => {
   const o = objetivo();
   return !!(o && mayor(o, VERSION));
 };
-const hayActualizacion = () => appAtras() || webAtras();
+// Las aplicaciones anteriores a la 1.5.0 no saben descargar al pulsar «Actualizar»
+const appVieja = () => !!versionApp && mayor('1.5.0', versionApp);
+// El paso en que está la aplicación. Las 1.4.x solo avisan con { version } ya descargada; la 1.5.0, sin `fase`.
+function faseApp(): NonNullable<EstadoActualizacion['fase']> | null {
+  const e = estadoApp;
+  if (!e) return null;
+  if (e.fase) return e.fase;
+  return e.descargada === false ? 'descargando' : 'lista';
+}
+
+// ---------- lo que se enseña ----------
+export interface EstadoVisible {
+  tipo: 'nada' | 'ok' | 'progreso' | 'actualizar' | 'error' | 'aviso';
+  texto: string;
+  accion?: { texto: string; fn: () => void };
+}
+export function estadoActualizacion(): EstadoVisible {
+  const f = faseApp();
+  const pct = estadoApp?.progreso ? ` ${estadoApp.progreso} %` : '';
+  const buscar = { texto: 'Buscar actualizaciones', fn: buscarAhora };
+  if (f === 'instalando') return { tipo: 'progreso', texto: 'Instalando la actualización… Ergo se cerrará y se abrirá solo.' };
+  if (appAtras() || (f && ['descargando', 'lista'].includes(f))) {
+    if (f === 'lista') return { tipo: 'actualizar', texto: 'Hay una actualización de Ergo lista para instalar.', accion: { texto: 'Actualizar', fn: actualizar } };
+    if (f === 'descargando') {
+      return { tipo: 'progreso', texto: `Descargando la actualización…${pct}${pulsado || estadoApp?.instalarAlDescargar ? ' Se instalará al terminar.' : ''}` };
+    }
+    if (f === 'buscando') return { tipo: 'progreso', texto: 'Buscando actualizaciones…' };
+    if (f === 'error') return { tipo: 'error', texto: `No se ha podido descargar la actualización${estadoApp?.mensaje ? `: ${estadoApp.mensaje}` : ''}.`, accion: { texto: 'Reintentar', fn: buscarAhora } };
+    if (!escritorio()?.actualizacion) return { tipo: 'aviso', texto: 'Hay una actualización de Ergo. Para instalarla, cierra Ergo desde el icono junto al reloj (Salir) y vuelve a abrirlo.' };
+    if (appVieja()) return { tipo: 'aviso', texto: 'Hay una actualización de Ergo. Para instalarla, haz clic derecho en el icono de Ergo junto al reloj y elige «Buscar actualizaciones».' };
+    return { tipo: 'actualizar', texto: 'Hay una actualización de Ergo.', accion: { texto: 'Actualizar', fn: actualizar } };
+  }
+  if (webAtras()) return { tipo: 'actualizar', texto: 'Hay una actualización de Ergo.', accion: { texto: 'Actualizar', fn: actualizar } };
+  if (f === 'buscando') return { tipo: 'progreso', texto: 'Buscando actualizaciones…' };
+  if (f === 'error') return { tipo: 'error', texto: `No se han podido buscar actualizaciones${estadoApp?.mensaje ? `: ${estadoApp.mensaje}` : ''}.`, accion: { texto: 'Reintentar', fn: buscarAhora } };
+  if (f === 'al-dia' || aDia) return { tipo: 'ok', texto: `Estás al día: tienes la última versión.`, accion: escritorio()?.actualizacion?.buscar ? buscar : undefined };
+  return { tipo: 'nada', texto: 'Ergo se actualiza solo.', accion: escritorio()?.actualizacion?.buscar ? buscar : undefined };
+}
+// Ajustes → Aplicación se entera de cada cambio
+export function alCambiarActualizacion(fn: () => void) {
+  oyentes.add(fn);
+  return () => oyentes.delete(fn);
+}
+
+// Busca ya: la aplicación busca, descarga y cuenta cada paso; en el navegador, solo la versión de la web
+export async function buscarAhora() {
+  const esc = escritorio();
+  if (esc?.actualizacion?.buscar) {
+    estadoApp = { ...(estadoApp ?? {}), fase: 'buscando', mensaje: undefined };
+    pintar();
+    await esc.actualizacion.buscar().catch(() => {});
+  }
+  await comprobar();
+  if (!esc?.actualizacion?.buscar && !webAtras()) {
+    aDia = Date.now();
+    pintar();
+  }
+}
 
 // Ventana pequeña con los cambios de cada versión
 export function verCambios() {
@@ -58,22 +115,17 @@ export function verCambios() {
 
 async function actualizar() {
   const esc = escritorio();
-  if (appAtras()) {
-    if (!esc?.actualizacion) {
-      // aplicaciones anteriores a la 1.4.0
-      aviso('Para instalar la actualización, cierra Ergo desde el icono junto al reloj (Salir) y vuelve a abrirlo.', 'info');
-      return;
-    }
-    actualizando = true;
+  if (appAtras() || faseApp() === 'lista') {
+    if (!esc?.actualizacion) return;
+    pulsado = true;
     pintar();
     try {
       await esc.actualizacion.instalar();
     } catch (e: any) {
-      actualizando = false;
+      pulsado = false;
       pintar();
-      // las aplicaciones 1.4.x solo instalan lo ya descargado
       aviso(/descargada/.test(e.message)
-        ? 'Tu aplicación aún no la ha descargado. Haz clic derecho en el icono de Ergo junto al reloj, elige «Buscar actualizaciones» y, al terminar, vuelve a pulsar «Actualizar».'
+        ? 'Tu aplicación aún no la ha descargado. Haz clic derecho en el icono de Ergo junto al reloj y elige «Buscar actualizaciones».'
         : e.message, 'info');
     }
     return;
@@ -81,24 +133,28 @@ async function actualizar() {
   location.reload();
 }
 
-// La franja de arriba y, en la barra de estado, la versión y «Actualizar»
+// La franja de arriba (solo cuando hay algo que hacer o en marcha tras pulsar) y la barra de estado
 function pintar() {
+  const e = estadoActualizacion();
   franjaActual?.remove();
   franjaActual = null;
-  const progreso = estadoApp && !estadoApp.descargada && estadoApp.progreso ? ` ${estadoApp.progreso} %.` : '';
-  if (actualizando) {
-    franjaActual = el('div', { clase: 'franja urgente', role: 'status' },
-      el('span', { clase: 't' }, `Actualizando Ergo…${progreso} Se cerrará y se abrirá ya actualizado.`));
-  } else if (hayActualizacion()) {
-    franjaActual = el('div', { clase: 'franja urgente', role: 'status' },
-      el('span', { clase: 't' }, 'Hay una actualización de Ergo. Si no actualizas ahora, se hará sola cuando escondas la ventana.'),
-      boton('Actualizar', { tipo: 'principal', alPulsar: actualizar }));
+  if (e.tipo === 'actualizar' || e.tipo === 'aviso' || (pulsado && e.tipo !== 'nada' && e.tipo !== 'ok')) {
+    franjaActual = el('div', { clase: `franja ${e.tipo === 'error' ? 'error' : 'urgente'}`, role: 'status' },
+      el('span', { clase: 't' }, e.tipo === 'actualizar' ? `${e.texto} Si no actualizas ahora, se hará solo cuando escondas la ventana.` : e.texto),
+      e.accion ? boton(e.accion.texto, { tipo: 'principal', alPulsar: e.accion.fn }) : null);
+    zona.append(franjaActual);
   }
-  if (franjaActual) zona.append(franjaActual);
+  // en la barra: el paso en curso y, si hay, su botón. «Estás al día» solo un rato después de buscar.
+  const corto: Record<EstadoVisible['tipo'], string> = { nada: '', ok: 'Al día', progreso: '', actualizar: '', error: 'No se ha podido actualizar', aviso: '' };
+  let estado: Node | null = null;
+  if (e.tipo === 'progreso') estado = el('span', { clase: 'estado-act progreso', title: e.texto }, e.texto.replace(/ Ergo se cerrará.*| Se instalará.*/, ''));
+  else if (e.tipo === 'actualizar' || e.tipo === 'aviso') estado = el('button', { type: 'button', clase: 'actualizar', title: e.texto, on: { click: () => (e.accion ? e.accion.fn() : aviso(e.texto, 'info')) } }, 'Actualizar');
+  else if (e.tipo === 'error') estado = el('button', { type: 'button', clase: 'estado-act error', title: e.texto, on: { click: buscarAhora } }, corto.error);
+  else if (e.tipo === 'ok' && aDia && Date.now() - aDia < 8000) estado = el('span', { clase: 'estado-act ok' }, corto.ok);
   vaciar(barra,
     el('button', { type: 'button', clase: 'version', title: 'Ver los cambios de cada versión', on: { click: verCambios } }, `Ergo ${VERSION}`),
-    actualizando ? el('span', { clase: 'descargando' }, `Actualizando…${progreso.replace('.', '')}`)
-      : hayActualizacion() ? el('button', { type: 'button', clase: 'actualizar', title: 'Instalar la actualización', on: { click: actualizar } }, 'Actualizar') : null);
+    estado);
+  for (const fn of oyentes) fn();
 }
 
 // ---------- aviso tras actualizarse: ventana pequeña con lo nuevo de esta versión ----------
@@ -107,6 +163,8 @@ function avisarVersionNueva() {
   if (vista === VERSION) return;
   // la primera vez que se usa Ergo no hay nada que avisar
   if (!vista) return localStorage.setItem(VISTA, VERSION);
+  // si a la aplicación aún le falta actualizarse, Ergo no está actualizado del todo: no se dice todavía
+  if (versionApp && mayor(VERSION, versionApp)) return;
   const v = CAMBIOS.find((x) => x.version === VERSION);
   // al cerrarla de cualquier forma, no vuelve hasta la siguiente versión
   const d = dialogo(`Ergo se ha actualizado a la versión ${VERSION}`, 'Lo nuevo de esta versión:', { estrecho: true, alCerrar: () => localStorage.setItem(VISTA, VERSION) });
@@ -152,17 +210,15 @@ export async function montarActualizaciones(contenedorFranjas: HTMLElement, cont
     }
     if (esc.actualizacion) {
       const alCambiar = (e: EstadoActualizacion | null) => {
-        // las 1.4.x solo lo mandan cuando ya está descargada
-        estadoApp = e ? { ...e, descargada: e.descargada ?? true } : null;
+        estadoApp = e;
+        if (e?.fase === 'al-dia') aDia = Date.now();
+        if (e?.fase === 'error') pulsado = false;
         pintar();
+        // «Estás al día» se quita solo de la barra pasado un rato
+        if (e?.fase === 'al-dia') setTimeout(pintar, 8500);
       };
       esc.actualizacion.alCambiar(alCambiar);
       esc.actualizacion.estado().then(alCambiar).catch(() => {});
-      esc.actualizacion.alError?.((m) => {
-        actualizando = false;
-        pintar();
-        aviso(`No se ha podido actualizar: ${m}`, 'error');
-      });
     }
   }
   avisarVersionNueva();

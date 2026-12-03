@@ -23,10 +23,15 @@ export interface EstadoEscritorio {
   mcp: boolean;
 }
 
+// En qué paso está la actualización. Las aplicaciones 1.4.x solo mandan { version } (ya descargada) y la 1.5.0
+// { version, descargada, progreso }; desde la 1.6.0 también `fase`.
 export interface EstadoActualizacion {
-  version: string;
+  fase?: 'buscando' | 'descargando' | 'lista' | 'instalando' | 'al-dia' | 'error';
+  version?: string;
   descargada?: boolean;
   progreso?: number;
+  mensaje?: string;
+  instalarAlDescargar?: boolean;
 }
 
 export interface Escritorio {
@@ -56,7 +61,16 @@ export interface Escritorio {
     instalar(): Promise<void>;
     alCambiar(fn: (e: EstadoActualizacion | null) => void): () => void;
     alError?(fn: (mensaje: string) => void): () => void;
+    // desde la 1.6.0: buscar ya, con aviso si no hay nada nuevo
+    buscar?(): Promise<void>;
   };
+  // desde la 1.6.0: abrir Ergo al iniciar Windows
+  inicio?: {
+    estado(): Promise<boolean>;
+    poner(si: boolean): Promise<void>;
+  };
+  // desde la 1.6.0: la web avisa de que ya está pintada (se cierra la pantalla de carga)
+  lista?(): Promise<void>;
 }
 
 declare global {

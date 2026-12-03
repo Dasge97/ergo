@@ -27,6 +27,11 @@ if (origen && location.origin === origen) {
       quitar: (proyectoId) => ipcRenderer.invoke('carpetas-quitar', proyectoId),
       lista: () => ipcRenderer.invoke('carpetas-lista'),
     },
+    inicio: {
+      estado: () => ipcRenderer.invoke('inicio-estado'),
+      poner: (si) => ipcRenderer.invoke('inicio-poner', si),
+    },
+    lista: () => ipcRenderer.invoke('ventana-lista'),
     actualizacion: {
       estado: () => ipcRenderer.invoke('actualizacion-estado'),
       instalar: () => ipcRenderer.invoke('actualizacion-instalar'),
@@ -35,6 +40,7 @@ if (origen && location.origin === origen) {
         ipcRenderer.on('actualizacion', oyente);
         return () => ipcRenderer.removeListener('actualizacion', oyente);
       },
+      buscar: () => ipcRenderer.invoke('actualizacion-buscar'),
       alError: (fn) => {
         const oyente = (_e, m) => fn(m);
         ipcRenderer.on('actualizacion-error', oyente);

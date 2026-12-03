@@ -136,6 +136,14 @@ Decisiones en PLAN.md, «Lienzos dentro de Ergo».
 - [x] 10.4 En un navegador normal, pantalla que pide usar la aplicación. «Entrar» fuera de la web de presentación.
 - [x] 10.5 Desplegar, publicar la aplicación 1.4.0 y pasar los cambios a la copia pública.
 
+## Fase 11 - Una sola versión, Ajustes nuevos y pantalla de carga
+
+- [x] 11.1 Una sola versión para la web y la aplicación; los scripts de publicar lo comprueban.
+- [x] 11.2 «Actualizar» descarga e instala; cada paso de la actualización se ve en la barra de estado y en Ajustes.
+- [x] 11.3 Ajustes con formato de la Configuración de Windows.
+- [x] 11.4 Pantalla de carga al abrir Ergo.
+- [x] 11.5 Publicar la 1.6.0 (instalador, servidor y copia pública).
+
 ## Más adelante, fuera de la primera versión
 
 - Móvil.

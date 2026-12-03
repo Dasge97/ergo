@@ -29,6 +29,7 @@ async function iniciar() {
   try {
     await get('/api/sesion');
   } catch {
+    escritorio()?.lista?.().catch(() => {});
     return; // la pantalla de entrar ya está a la vista
   }
   try {
@@ -38,8 +39,11 @@ async function iniciar() {
       el('div', { clase: 'centro-entrar' }, el('div', { style: 'display:flex;flex-direction:column;gap:12px;align-items:flex-start' },
         el('h1', null, 'No se ha podido cargar'), el('p', { clase: 'sec' }, e.message),
         boton('Volver a intentarlo', { tipo: 'principal', grande: true, alPulsar: () => location.reload() })))));
+    escritorio()?.lista?.().catch(() => {});
     return;
   }
   montarMarco(raiz);
+  // ya hay algo que enseñar: la aplicación cierra su pantalla de carga
+  requestAnimationFrame(() => escritorio()?.lista?.().catch(() => {}));
 }
 iniciar();

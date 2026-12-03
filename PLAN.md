@@ -310,6 +310,15 @@ escrito y no está ligado a nada, y el agente escribe sin confirmación.
 | Tras actualizarse | Ventana pequeña en medio con lo nuevo de esa versión. Sale cada vez que se abre Ergo hasta que se cierra |
 | Barra de estado | Un solo número, «Ergo 1.5.0». Al pulsarlo, la lista de cambios de cada versión |
 | Antes de la 1.5.0 | La 1.3.0 instala al salir desde el icono. La 1.4.x solo instala lo ya descargado: si no lo está, «Buscar actualizaciones» en el icono junto al reloj |
+| Pasos a la vista (1.6.0) | La aplicación cuenta en qué paso está: buscando, descargando (con %), lista, instalando, al día o error. Se ve junto a la versión en la barra de estado y en Ajustes → Aplicación, con su botón. «Se ha actualizado» no sale mientras falta instalar la aplicación |
+
+## Ajustes y pantalla de carga (3-12-2026, versión 1.6.0)
+
+| Tema | Decisión |
+|---|---|
+| Ajustes | Como la Configuración de Windows: secciones a la izquierda (Aplicación, Aspecto, Avisos al móvil, Agente, Tipos de apunte, Dispositivos) y, en cada una, recuadros con filas «nombre y explicación | control». Se guarda al momento, salvo las reglas del agente. Se abre en Aplicación |
+| Aplicación | Logo y versión, fila de actualizaciones en vivo, estado de este PC (conexión, Claude Code, MCP), abrir al iniciar Windows y enlace del instalador para otro PC |
+| Pantalla de carga | Ventana pequeña sin bordes en el centro con el logo y una barra. Se cierra cuando la web avisa de que está pintada (o 4 s después de cargar; como mucho 15 s). No sale si Ergo arranca escondido |
 
 ## Puntos abiertos
 
