@@ -530,3 +530,6 @@ input.prop-fecha { border: 1px solid var(--t-borde); border-radius: var(--t-radi
 .franja.error .btn.principal { color: #c42b1c; }
 .aj-desc { display: flex; flex-direction: column; gap: 2px; }
 .aj-desc .ejemplo { color: var(--t-texto-off); font-size: var(--t-fs-mini); }
+.aj-grupo-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; min-height: 24px; }
+.aj-pie { display: flex; align-items: center; gap: 16px; }
+.aj-pie .d { flex: 1; }

@@ -16,12 +16,13 @@ const SECCIONES: [Seccion, string, string][] = [
 ];
 
 // ---------- piezas de la pantalla ----------
-// Cabecera de la sección: título, para qué sirve y, si hay, su acción principal
-const cabecera = (titulo: string, intro: string, accion?: Node) =>
-  el('header', { clase: 'aj-cabecera' }, el('div', null, el('h1', null, titulo), el('p', null, intro)), accion ?? null);
-// Grupo de opciones con su título pequeño
-const grupo = (titulo: string | null, ...filas: (Node | null)[]) =>
-  el('section', { clase: 'aj-grupo' }, titulo ? el('h2', null, titulo) : null, el('div', { clase: 'aj-tarjeta' }, filas));
+// Sin título ni descripción de la sección: ya están en el menú de la izquierda.
+// Grupo de opciones con su título pequeño y, si hay, una acción a su derecha
+const grupoCon = (titulo: string | null, accion: Node | null, ...filas: (Node | null)[]) =>
+  el('section', { clase: 'aj-grupo' },
+    titulo || accion ? el('div', { clase: 'aj-grupo-cab' }, titulo ? el('h2', null, titulo) : el('span'), accion) : null,
+    el('div', { clase: 'aj-tarjeta' }, filas));
+const grupo = (titulo: string | null, ...filas: (Node | null)[]) => grupoCon(titulo, null, ...filas);
 // Fila: icono, nombre y explicación a la izquierda; el control a la derecha
 const fila = (op: { icono?: string; estado?: 'ok' | 'mal'; titulo: string; texto?: string | Node; control?: Node | null }) =>
   el('div', { clase: 'aj-fila' },
@@ -95,7 +96,6 @@ export function pantallaAjustes(ctx: Contexto, seccion: Seccion): Pantalla {
       const { ultima } = await get<{ ultima: { version: string; url: string; tamano: number } | null }>('/api/descargas');
       const inicio = esc?.inicio ? await esc.inicio.estado().catch(() => null) : null;
       vaciar(cuerpo, 
-        cabecera('Aplicación', 'Ergo en este PC: el icono junto al reloj, Mayús+F2 desde cualquier programa y el chat con tu Claude Code.'),
         el('div', { clase: 'aj-producto' }, marca(48),
           el('div', null, el('strong', null, 'Ergo'), el('span', null, `Versión ${VERSION}`))),
         grupo('Actualizaciones', filaAct),
@@ -119,7 +119,6 @@ export function pantallaAjustes(ctx: Contexto, seccion: Seccion): Pantalla {
 
     aspecto: () => {
       vaciar(cuerpo, 
-        cabecera('Aspecto', 'Cómo se ve Ergo en este PC.'),
         grupo('Tema',
           fila({ icono: 'hoy', titulo: 'Modo', texto: '«Como Windows» cambia solo cuando cambias el modo de Windows.',
             control: segmentos([['sistema', 'Como Windows'], ['claro', 'Claro'], ['oscuro', 'Oscuro']], tema(), 'Tema', (t) => ponerTema(t)) })));
@@ -135,7 +134,6 @@ export function pantallaAjustes(ctx: Contexto, seccion: Seccion): Pantalla {
       const horaResumen = entrada(a.resumen_hora, { type: 'time', clase: 'campo', disabled: !a.resumen_activo, 'aria-label': 'Hora del resumen' });
       horaResumen.addEventListener('change', () => horaResumen.value && guardar({ resumen_hora: horaResumen.value }));
       vaciar(cuerpo, 
-        cabecera('Avisos al móvil', 'Te llegan al móvil aunque todos tus PCs estén apagados.'),
         grupo('Cada día',
           fila({ icono: 'hoy', titulo: 'Tareas del día', texto: 'Un aviso con lo que vence hoy y los eventos de todo el día.', control: manana }),
           fila({ icono: 'nota', titulo: 'Resumen diario', texto: 'Todo en un solo aviso, en lugar del de las tareas del día.',
@@ -154,10 +152,10 @@ export function pantallaAjustes(ctx: Contexto, seccion: Seccion): Pantalla {
       };
       texto.addEventListener('keydown', (e) => (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && (e.preventDefault(), guardar().catch((er) => aviso(er.message, 'error'))));
       vaciar(cuerpo, 
-        cabecera('Agente', 'Cómo quieres que entienda tus mensajes. Vale para todos tus PCs.',
-          boton('Guardar reglas', { tipo: 'principal', grande: true, atajo: 'Ctrl+S', alPulsar: guardar })),
         grupo('Reglas', el('div', { clase: 'aj-libre' }, texto,
-          el('p', { clase: 'd' }, 'Los proyectos, los lienzos, los tipos de apunte y la fecha de hoy se le añaden solos.'))));
+          el('div', { clase: 'aj-pie' },
+            el('p', { clase: 'd' }, 'Valen para todos tus PCs. Los proyectos, los lienzos, los tipos de apunte y la fecha de hoy se le añaden solos.'),
+            boton('Guardar reglas', { tipo: 'principal', grande: true, atajo: 'Ctrl+S', alPulsar: guardar })))));
     }),
 
     tipos: () => conCarga(async () => {
@@ -178,9 +176,7 @@ export function pantallaAjustes(ctx: Contexto, seccion: Seccion): Pantalla {
         return f;
       };
       vaciar(cuerpo, 
-        cabecera('Tipos de apunte', 'Lo que el agente sabe apuntar. Si escribes algo que no encaja, te propone un tipo nuevo.',
-          boton('Nuevo tipo', { tipo: 'principal', grande: true, alPulsar: () => editarTipo() })),
-        grupo('Fijos', ...tipos.filter((t) => t.fijo).map(filaTipo)),
+        grupoCon('Fijos', boton('Nuevo tipo', { tipo: 'principal', icono: 'mas', alPulsar: () => editarTipo() }), ...tipos.filter((t) => t.fijo).map(filaTipo)),
         tipos.some((t) => !t.fijo) ? grupo('Tuyos', ...tipos.filter((t) => !t.fijo).map(filaTipo)) : null);
     }),
 
@@ -201,7 +197,6 @@ export function pantallaAjustes(ctx: Contexto, seccion: Seccion): Pantalla {
           } })
           : boton('Quitar de la lista', { tipo: 'secundario', alPulsar: async () => (await borrar(`/api/dispositivos/${d.id}`), secciones.dispositivos()) }) });
       vaciar(cuerpo, 
-        cabecera('Dispositivos', 'Cada PC con la aplicación tiene su propio acceso al chat y al MCP. Si dejas de usar uno, anula su acceso.'),
         activos.length ? grupo('Con acceso', ...activos.map(filaPc))
           : grupo(null, fila({ icono: 'pc', titulo: 'Ningún PC conectado todavía', texto: 'Instala la aplicación de escritorio e inicia sesión en ella.' })),
         anulados.length ? grupo('Anulados', ...anulados.map(filaPc)) : null);

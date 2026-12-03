@@ -13,6 +13,12 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '1.6.1',
+    fecha: '2026-12-03',
+    app: '1.6.1',
+    cambios: ['Ajustes más limpios: sin el título y la descripción que repetían lo que ya dice el menú de la izquierda.'],
+  },
+  {
     version: '1.6.0',
     fecha: '2026-12-03',
     app: '1.6.0',
