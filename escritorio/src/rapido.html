@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+  <title>Apuntar rápido</title>
+  <style>
+    /* Mismos colores que la web (paleta clara de Windows 11 y acento gris oscuro) */
+    :root {
+      color-scheme: light dark;
+      --fondo: #fbfbfc; --barra: #e8eef4; --borde: #d3d9df; --texto: #1b1b1b; --suave: #4f565e;
+      --acento: #2b2b2b; --ok: #0f6b0f; --error: #b3261e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --fondo: #24282e; --barra: #1f2328; --borde: #3a4047; --texto: #e8eaed; --suave: #a9b0b8; --acento: #d5d9de; --ok: #6cc070; --error: #f2867c; }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+    .caja {
+      margin: 8px; height: calc(100% - 16px); display: flex; flex-direction: column;
+      background: var(--fondo); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; overflow: hidden;
+      box-shadow: 0 8px 24px #00000040;
+    }
+    .cuerpo { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .fila { height: 30px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--barra); -webkit-app-region: drag; font-size: 12px; }
+    .fila * { -webkit-app-region: no-drag; }
+    strong { font-weight: 600; }
+    .ayuda { margin-left: auto; color: var(--suave); font-family: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace; font-size: 11px; }
+    input {
+      width: 100%; height: 32px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--texto);
+      background: var(--fondo); border: 1px solid var(--borde); border-radius: 4px; outline: none;
+    }
+    input:focus { border: 2px solid var(--acento); padding: 0 7px; }
+    .estado { font-size: 12px; min-height: 16px; color: var(--suave); }
+    .estado.ok { color: var(--ok); }
+    .estado.error { color: var(--error); }
+  </style>
+</head>
+<body>
+  <form class="caja" id="f">
+    <div class="fila" title="Intro guarda · Esc cierra"><strong>Apuntar</strong></div>
+    <div class="cuerpo">
+    <input id="t" autocomplete="off" placeholder="pidefacil: llamar a Juan el viernes" aria-label="Qué quieres apuntar" />
+    <div class="estado" id="e" role="status">Se guarda en Notas y el agente la clasifica.</div>
+    </div>
+  </form>
+  <script>
+    const t = document.getElementById('t');
+    const e = document.getElementById('e');
+    const AYUDA = 'Se guarda en Notas y el agente la clasifica.';
+    let guardando = false;
+    const estado = (texto, clase = '') => ((e.textContent = texto), (e.className = 'estado ' + clase));
+    window.rapido.alAbrir(({ conSesion }) => {
+      if (!guardando) {
+        t.value = '';
+        estado(conSesion ? AYUDA : 'Abre Ergo e inicia sesión para poder apuntar.', conSesion ? '' : 'error');
+      }
+      t.focus();
+    });
+    document.addEventListener('keydown', (ev) => ev.key === 'Escape' && window.rapido.cerrar());
+    document.getElementById('f').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (guardando) return;
+      guardando = true;
+      estado('Guardando…');
+      const r = await window.rapido.guardar(t.value);
+      guardando = false;
+      if (r.ok) {
+        estado('Guardado en Notas.', 'ok');
+        t.value = '';
+        setTimeout(() => window.rapido.cerrar(), 600);
+      } else {
+        // el texto se queda en la caja para no perderlo
+        estado(r.error, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

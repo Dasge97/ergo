@@ -1,0 +1,543 @@
+# Comprobaciones de aceptación
+
+Marca cada punto al revisar la implementación contra las capturas.
+
+## Calendario (mes)
+
+### Viewport Escritorio 1440×900
+
+- [ ] «Ventana» anclado top-left con desplazamiento (0, 0).
+- [ ] «Menú Archivo» muestra «Archivo» sin cortarse.
+- [ ] «Menú Edición» muestra «Edición» sin cortarse.
+- [ ] «Menú Ver» muestra «Ver» sin cortarse.
+- [ ] «Menú Agente» muestra «Agente» sin cortarse.
+- [ ] «Marcador de texto» muestra «Buscar en todo» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+K» sin cortarse.
+- [ ] «Texto» muestra «Apuntar» sin cortarse.
+- [ ] «Atajo» muestra «Mayús+F2» sin cortarse.
+- [ ] «Texto» muestra «Navegación» sin cortarse.
+- [ ] «Etiqueta» muestra «Hoy» sin cortarse.
+- [ ] «Cuenta» muestra «5» sin cortarse.
+- [ ] «Etiqueta» muestra «Calendario» sin cortarse.
+- [ ] «Etiqueta» muestra «Notas e ideas» sin cortarse.
+- [ ] «Etiqueta» muestra «Bandeja» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Texto» muestra «Proyectos» sin cortarse.
+- [ ] «Nombre» muestra «pidefacil» sin cortarse.
+- [ ] «Cuenta» muestra «5» sin cortarse.
+- [ ] «Nombre» muestra «organizador» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Nombre» muestra «casa» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Nombre» muestra «web antigua (parado)» sin cortarse.
+- [ ] «Etiqueta» muestra «Ajustes» sin cortarse.
+- [ ] «Etiqueta» muestra «Hoy» sin cortarse.
+- [ ] «Etiqueta» muestra «Calendario» sin cortarse.
+- [ ] «Etiqueta» muestra «pidefacil» sin cortarse.
+- [ ] «Etiqueta» muestra «‹» sin cortarse.
+- [ ] «Etiqueta» muestra «›» sin cortarse.
+- [ ] «Mes visible» muestra «Diciembre de 2026» sin cortarse.
+- [ ] «Etiqueta» muestra «Hoy» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+T» sin cortarse.
+- [ ] «Etiqueta» muestra «Mes» sin cortarse.
+- [ ] «Etiqueta» muestra «Semana» sin cortarse.
+- [ ] «Etiqueta» muestra «Agenda» sin cortarse.
+- [ ] «lun» muestra «lun  » sin cortarse.
+- [ ] «mar» muestra «mar  » sin cortarse.
+- [ ] «mié» muestra «mié  » sin cortarse.
+- [ ] «jue» muestra «jue  » sin cortarse.
+- [ ] «vie» muestra «vie  » sin cortarse.
+- [ ] «sáb» muestra «sáb  » sin cortarse.
+- [ ] «dom» muestra «dom  » sin cortarse.
+- [ ] «Número» muestra «30» sin cortarse.
+- [ ] «Evento 1» muestra «Enviar presupuesto a la gestoría» sin cortarse.
+- [ ] «Número» muestra «1» sin cortarse.
+- [ ] «Número» muestra «2» sin cortarse.
+- [ ] «Evento 1» muestra «10:00 Reunión con Marta» sin cortarse.
+- [ ] «Evento 2» muestra «17:30 Dentista» sin cortarse.
+- [ ] «Número» muestra «3» sin cortarse.
+- [ ] «Evento 1» muestra «Revisar el error 500 del pago» sin cortarse.
+- [ ] «Número» muestra «4» sin cortarse.
+- [ ] «Evento 1» muestra «Llamar a Juan por el contrato» sin cortarse.
+- [ ] «Número» muestra «5» sin cortarse.
+- [ ] «Evento 1» muestra «12:00 Demo del organizador» sin cortarse.
+- [ ] «Evento 2» muestra «Cambiar el filtro de la caldera» sin cortarse.
+- [ ] «Número» muestra «6» sin cortarse.
+- [ ] «Número» muestra «7» sin cortarse.
+- [ ] «Número» muestra «8» sin cortarse.
+- [ ] «Evento 1» muestra «Cumpleaños de Ana» sin cortarse.
+- [ ] «Número» muestra «9» sin cortarse.
+- [ ] «Número» muestra «10» sin cortarse.
+- [ ] «Número» muestra «11» sin cortarse.
+- [ ] «Número» muestra «12» sin cortarse.
+- [ ] «Número» muestra «13» sin cortarse.
+- [ ] «Número» muestra «14» sin cortarse.
+- [ ] «Número» muestra «15» sin cortarse.
+- [ ] «Número» muestra «16» sin cortarse.
+- [ ] «Número» muestra «17» sin cortarse.
+- [ ] «Número» muestra «18» sin cortarse.
+- [ ] «Número» muestra «19» sin cortarse.
+- [ ] «Número» muestra «20» sin cortarse.
+- [ ] «Número» muestra «21» sin cortarse.
+- [ ] «Número» muestra «22» sin cortarse.
+- [ ] «Número» muestra «23» sin cortarse.
+- [ ] «Número» muestra «24» sin cortarse.
+- [ ] «Número» muestra «25» sin cortarse.
+- [ ] «Número» muestra «26» sin cortarse.
+- [ ] «Número» muestra «27» sin cortarse.
+- [ ] «Número» muestra «28» sin cortarse.
+- [ ] «Número» muestra «29» sin cortarse.
+- [ ] «Número» muestra «30» sin cortarse.
+- [ ] «Número» muestra «31» sin cortarse.
+- [ ] «Número» muestra «1» sin cortarse.
+- [ ] «Número» muestra «2» sin cortarse.
+- [ ] «Número» muestra «3» sin cortarse.
+- [ ] «Título» muestra «Miércoles 2» sin cortarse.
+- [ ] «Subtítulo» muestra «2 eventos · 3 tareas» sin cortarse.
+- [ ] «Hora» muestra «10:00–11:00» sin cortarse.
+- [ ] «Título» muestra «Reunión con Marta» sin cortarse.
+- [ ] «Hora» muestra «17:30» sin cortarse.
+- [ ] «Título» muestra «Dentista» sin cortarse.
+- [ ] «Etiqueta» muestra «pidefacil» sin cortarse.
+- [ ] «Título» muestra «Revisar pagos de noviembre» sin cortarse.
+- [ ] «Etiqueta» muestra «casa» sin cortarse.
+- [ ] «Título» muestra «Pagar la luz» sin cortarse.
+- [ ] «Etiqueta» muestra «pidefacil» sin cortarse.
+- [ ] «Título» muestra «Subir precios de la carta» sin cortarse.
+- [ ] «Título» muestra «Agente» sin cortarse.
+- [ ] «Modelo» muestra «Rápido ▾» sin cortarse.
+- [ ] «Texto» muestra «¿qué tengo para hoy?» sin cortarse.
+- [ ] «Respuesta del agente 1» muestra «Reunión con Marta a las 10:00 y dentista a las 17:30. Atrasada: Enviar presupuesto a la gestoría. Vencen hoy: Revisar pagos de noviembre, Pagar la luz y Subir precios de la carta.» sin cortarse.
+- [ ] «Texto» muestra «pidefacil: revisar facturas de diciembre, llamar a Pepe el viernes» sin cortarse.
+- [ ] «Respuesta del agente 2» muestra «He propuesto dos tareas en pidefacil: revisar facturas de diciembre y llamar a Pepe el viernes 4.» sin cortarse.
+- [ ] «Texto» muestra «Revisar 2 propuestas» sin cortarse.
+- [ ] «Marcador de texto» muestra «Escribe lo que quieras apuntar o preguntar» sin cortarse.
+- [ ] «Ayuda» muestra «Intro envía · Mayús+Intro, salto de línea» sin cortarse.
+- [ ] «PC conectado» muestra «● PC conectado» sin cortarse.
+- [ ] «Estado del agente» muestra «Agente: Rápido · listo» sin cortarse.
+- [ ] «Avisos pendientes» muestra «1 aviso pendiente» sin cortarse.
+- [ ] «Selección» muestra «Miércoles 2 de diciembre» sin cortarse.
+- [ ] «Sincronizado» muestra «Sincronizado hace 5 min» sin cortarse.
+
+## Componentes
+
+### Viewport Escritorio 1440×900
+
+- [ ] «Título» muestra «Organizador · sistema de diseño» sin cortarse.
+- [ ] «Subtítulo» muestra «Estación de trabajo con la paleta clara de Windows 11 y acento gris oscuro. Modo claro principal; el oscuro deriva de los mismos tonos. Inter donde Windows usaría Segoe UI Variable; IBM Plex Mono para fechas, horas y atajos.» sin cortarse.
+- [ ] «Sección» muestra «Color · superficies, texto y acento» sin cortarse.
+- [ ] «Nombre» muestra «fondo #e8eef4» sin cortarse.
+- [ ] «Nombre» muestra «superficie #fbfbfc» sin cortarse.
+- [ ] «Nombre» muestra «panel #f7f8fa» sin cortarse.
+- [ ] «Nombre» muestra «cabecera #eef1f5» sin cortarse.
+- [ ] «Nombre» muestra «borde #d3d9df» sin cortarse.
+- [ ] «Nombre» muestra «texto #1b1b1b» sin cortarse.
+- [ ] «Nombre» muestra «texto-sec #4f565e» sin cortarse.
+- [ ] «Nombre» muestra «acento #2b2b2b» sin cortarse.
+- [ ] «Nombre» muestra «atrasada #b3261e» sin cortarse.
+- [ ] «Nombre» muestra «agente #0f766e» sin cortarse.
+- [ ] «Nombre» muestra «hecha #0f6b0f» sin cortarse.
+- [ ] «Etiqueta» muestra «Colores de proyecto (solo como punto)» sin cortarse.
+- [ ] «Sección» muestra «Acciones · normal, al pasar por encima y deshabilitado» sin cortarse.
+- [ ] «Nombre» muestra «comp-btn-pri» sin cortarse.
+- [ ] «Etiqueta» muestra «Guardar las marcadas» sin cortarse.
+- [ ] «Nombre» muestra «comp-btn-pri · deshabilitado» sin cortarse.
+- [ ] «Etiqueta» muestra «Guardar las marcadas» sin cortarse.
+- [ ] «Nombre» muestra «comp-btn-sec» sin cortarse.
+- [ ] «Etiqueta» muestra «Decidir después» sin cortarse.
+- [ ] «Nombre» muestra «comp-btn-sec · deshabilitado» sin cortarse.
+- [ ] «Etiqueta» muestra «Decidir después» sin cortarse.
+- [ ] «Nombre» muestra «comp-btn-txt» sin cortarse.
+- [ ] «Etiqueta» muestra «Borrar» sin cortarse.
+- [ ] «Atajo» muestra «Supr» sin cortarse.
+- [ ] «Sección» muestra «Navegación · pestañas, destinos y proyectos» sin cortarse.
+- [ ] «Nombre» muestra «comp-nav / comp-nav-sel» sin cortarse.
+- [ ] «Etiqueta» muestra «Bandeja» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Etiqueta» muestra «Calendario» sin cortarse.
+- [ ] «Nombre» muestra «comp-proy / comp-proy-sel» sin cortarse.
+- [ ] «Nombre» muestra «organizador» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Nombre» muestra «pidefacil» sin cortarse.
+- [ ] «Cuenta» muestra «5» sin cortarse.
+- [ ] «Nombre» muestra «comp-tab / comp-tab-act» sin cortarse.
+- [ ] «Etiqueta» muestra «Hoy» sin cortarse.
+- [ ] «Etiqueta» muestra «pidefacil» sin cortarse.
+- [ ] «Sección» muestra «Datos · grupos y filas de la lista, por estado» sin cortarse.
+- [ ] «Título» muestra «comp-grupo · Hoy (5)» sin cortarse.
+- [ ] «Título» muestra «comp-fila · pendiente» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «hoy» sin cortarse.
+- [ ] «Estado» muestra «pendiente» sin cortarse.
+- [ ] «Título» muestra «comp-fila-sel · seleccionada» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «hoy» sin cortarse.
+- [ ] «Estado» muestra «pendiente» sin cortarse.
+- [ ] «Título» muestra «comp-fila-curso · en curso» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Estado» muestra «en curso» sin cortarse.
+- [ ] «Título» muestra «comp-fila-hecha · hecha» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «hoy» sin cortarse.
+- [ ] «Estado» muestra «hecha» sin cortarse.
+- [ ] «Título» muestra «comp-grupo-atras · Atrasadas (1)» sin cortarse.
+- [ ] «Título» muestra «comp-fila-atras · atrasada» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «30 nov» sin cortarse.
+- [ ] «Estado» muestra «atrasada» sin cortarse.
+- [ ] «Título» muestra «comp-grupo-ag · Para revisar (2)» sin cortarse.
+- [ ] «Título» muestra «tarea: Cambiar el filtro de la caldera» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «casa» sin cortarse.
+- [ ] «Fecha» muestra «sábado 5» sin cortarse.
+- [ ] «Revisar y guardar» muestra «Revisar y guardar» sin cortarse.
+- [ ] «Título» muestra «comp-fila-ev · evento» sin cortarse.
+- [ ] «Tipo» muestra «evento» sin cortarse.
+- [ ] «Hora» muestra «10:00–11:00» sin cortarse.
+- [ ] «Extra» muestra «aviso 15 min antes» sin cortarse.
+- [ ] «Sección» muestra «Controles · casillas, campos, menú contextual y chat» sin cortarse.
+- [ ] «Nombre» muestra «comp-chk-on / comp-chk-off» sin cortarse.
+- [ ] «Nombre» muestra «comp-campo / comp-campo-foco» sin cortarse.
+- [ ] «Texto» muestra «Revisar facturas de diciembre» sin cortarse.
+- [ ] «Texto» muestra «Revisar pagos de noviembre» sin cortarse.
+- [ ] «Nombre» muestra «comp-menu-item / comp-menu-item-peligro» sin cortarse.
+- [ ] «Etiqueta» muestra «Marcar como hecha» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+Intro» sin cortarse.
+- [ ] «Etiqueta» muestra «Borrar» sin cortarse.
+- [ ] «Atajo» muestra «Supr» sin cortarse.
+- [ ] «Nombre» muestra «comp-burbuja» sin cortarse.
+- [ ] «Texto» muestra «¿qué tengo para hoy?» sin cortarse.
+- [ ] «Sección» muestra «Calendario · día normal, hoy y fuera del mes» sin cortarse.
+- [ ] «Número» muestra «12» sin cortarse.
+- [ ] «Evento 1» muestra «comp-dia» sin cortarse.
+- [ ] «Número» muestra «2» sin cortarse.
+- [ ] «Evento 1» muestra «comp-dia-hoy» sin cortarse.
+- [ ] «Número» muestra «1» sin cortarse.
+- [ ] «Evento 1» muestra «comp-dia-fuera» sin cortarse.
+- [ ] «Sección» muestra «Ventana · barra de título, barra de estado y diálogo de confirmación» sin cortarse.
+- [ ] «Nombre» muestra «comp-titlebar» sin cortarse.
+- [ ] «Menú Archivo» muestra «Archivo» sin cortarse.
+- [ ] «Menú Edición» muestra «Edición» sin cortarse.
+- [ ] «Menú Ver» muestra «Ver» sin cortarse.
+- [ ] «Menú Agente» muestra «Agente» sin cortarse.
+- [ ] «Marcador de texto» muestra «Buscar en todo» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+K» sin cortarse.
+- [ ] «Texto» muestra «Apuntar» sin cortarse.
+- [ ] «Atajo» muestra «Mayús+F2» sin cortarse.
+- [ ] «Nombre» muestra «comp-status» sin cortarse.
+- [ ] «PC conectado» muestra «● PC conectado» sin cortarse.
+- [ ] «Estado del agente» muestra «Agente: Rápido · listo» sin cortarse.
+- [ ] «Avisos pendientes» muestra «1 aviso pendiente» sin cortarse.
+- [ ] «Selección» muestra «1 de 11 seleccionada» sin cortarse.
+- [ ] «Sincronizado» muestra «Sincronizado hace 5 min» sin cortarse.
+- [ ] «Nombre» muestra «comp-dialogo» sin cortarse.
+- [ ] «Título de la ventana» muestra «Organizador» sin cortarse.
+- [ ] «Título» muestra «Revisa lo que ha preparado el agente» sin cortarse.
+- [ ] «Subtítulo» muestra «Corrige lo que haga falta. Solo se guarda lo que dejes marcado.» sin cortarse.
+- [ ] «Columna Tipo» muestra «Tipo» sin cortarse.
+- [ ] «Columna Título» muestra «Qué se guardará» sin cortarse.
+- [ ] «Columna Proyecto» muestra «Proyecto» sin cortarse.
+- [ ] «Columna Fecha» muestra «Fecha» sin cortarse.
+- [ ] «Tipo» muestra «tarea» sin cortarse.
+- [ ] «Texto» muestra «Revisar facturas de diciembre» sin cortarse.
+- [ ] «Proyecto» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Fecha» muestra «sin fecha» sin cortarse.
+- [ ] «Tipo» muestra «tarea» sin cortarse.
+- [ ] «Texto» muestra «Llamar a Pepe» sin cortarse.
+- [ ] «Proyecto» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Fecha» muestra «viernes 4» sin cortarse.
+- [ ] «Tipo» muestra «cambiar» sin cortarse.
+- [ ] «Texto» muestra «“Revisar pagos”: estado → hecha» sin cortarse.
+- [ ] «Proyecto» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Tipo» muestra «nota» sin cortarse.
+- [ ] «Texto» muestra «Comprar pilas» sin cortarse.
+- [ ] «Proyecto» muestra «casa ▾» sin cortarse.
+- [ ] «Fecha» muestra «mañana» sin cortarse.
+- [ ] «Descartar todo» muestra «Descartar todo» sin cortarse.
+- [ ] «Decidir después» muestra «Decidir después» sin cortarse.
+- [ ] «Guardar las marcadas» muestra «Guardar las marcadas (3)» sin cortarse.
+
+## Dirección C — Estación de trabajo
+
+### Viewport Escritorio 1440×900
+
+- [ ] «Ventana» anclado top-left con desplazamiento (0, 0).
+- [ ] «Menú Archivo» muestra «Archivo» sin cortarse.
+- [ ] «Menú Edición» muestra «Edición» sin cortarse.
+- [ ] «Menú Ver» muestra «Ver» sin cortarse.
+- [ ] «Menú Agente» muestra «Agente» sin cortarse.
+- [ ] «Marcador de texto» muestra «Buscar en todo» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+K» sin cortarse.
+- [ ] «Texto» muestra «Apuntar» sin cortarse.
+- [ ] «Atajo» muestra «Mayús+F2» sin cortarse.
+- [ ] «Texto» muestra «Navegación» sin cortarse.
+- [ ] «Etiqueta» muestra «Hoy» sin cortarse.
+- [ ] «Cuenta» muestra «5» sin cortarse.
+- [ ] «Etiqueta» muestra «Calendario» sin cortarse.
+- [ ] «Etiqueta» muestra «Notas e ideas» sin cortarse.
+- [ ] «Etiqueta» muestra «Bandeja» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Texto» muestra «Proyectos» sin cortarse.
+- [ ] «Nombre» muestra «pidefacil» sin cortarse.
+- [ ] «Cuenta» muestra «5» sin cortarse.
+- [ ] «Nombre» muestra «organizador» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Nombre» muestra «casa» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Nombre» muestra «web antigua (parado)» sin cortarse.
+- [ ] «Etiqueta» muestra «Ajustes» sin cortarse.
+- [ ] «Etiqueta» muestra «Hoy» sin cortarse.
+- [ ] «Etiqueta» muestra «Calendario» sin cortarse.
+- [ ] «Etiqueta» muestra «pidefacil» sin cortarse.
+- [ ] «Etiqueta» muestra «Nueva tarea» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+N» sin cortarse.
+- [ ] «Etiqueta» muestra «Marcar hecha» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+Intro» sin cortarse.
+- [ ] «Etiqueta» muestra «Borrar» sin cortarse.
+- [ ] «Atajo» muestra «Supr» sin cortarse.
+- [ ] «Agrupar» muestra «Agrupar: estado ▾» sin cortarse.
+- [ ] «Columna Título» muestra «Título» sin cortarse.
+- [ ] «Columna Proyecto» muestra «Proyecto» sin cortarse.
+- [ ] «Columna Fecha» muestra «Fecha ▴» sin cortarse.
+- [ ] «Columna Estado» muestra «Estado» sin cortarse.
+- [ ] «Título» muestra «Para revisar (2)» sin cortarse.
+- [ ] «Título» muestra «tarea: Cambiar el filtro de la caldera» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «casa» sin cortarse.
+- [ ] «Fecha» muestra «sábado 5» sin cortarse.
+- [ ] «Revisar y guardar» muestra «Revisar y guardar» sin cortarse.
+- [ ] «Título» muestra «“casa: comprar pilas mañana”» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «sin clasificar» sin cortarse.
+- [ ] «Fecha» muestra «ahora mismo» sin cortarse.
+- [ ] «Estado» muestra «esperando a un PC» sin cortarse.
+- [ ] «Título» muestra «Atrasadas (1)» sin cortarse.
+- [ ] «Título» muestra «Enviar presupuesto a la gestoría» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «30 nov» sin cortarse.
+- [ ] «Estado» muestra «atrasada» sin cortarse.
+- [ ] «Título» muestra «Hoy (5)» sin cortarse.
+- [ ] «Título» muestra «Reunión con Marta» sin cortarse.
+- [ ] «Tipo» muestra «evento» sin cortarse.
+- [ ] «Hora» muestra «10:00–11:00» sin cortarse.
+- [ ] «Extra» muestra «aviso 15 min antes» sin cortarse.
+- [ ] «Título» muestra «Revisar pagos de noviembre» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «hoy» sin cortarse.
+- [ ] «Estado» muestra «pendiente» sin cortarse.
+- [ ] «Título» muestra «Pagar la luz» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «casa» sin cortarse.
+- [ ] «Fecha» muestra «hoy» sin cortarse.
+- [ ] «Estado» muestra «pendiente» sin cortarse.
+- [ ] «Título» muestra «Subir precios de la carta» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «hoy» sin cortarse.
+- [ ] «Estado» muestra «pendiente» sin cortarse.
+- [ ] «Título» muestra «Dentista» sin cortarse.
+- [ ] «Tipo» muestra «evento» sin cortarse.
+- [ ] «Hora» muestra «17:30» sin cortarse.
+- [ ] «Título» muestra «En curso (1)» sin cortarse.
+- [ ] «Título» muestra «Preparar el despliegue» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «organizador» sin cortarse.
+- [ ] «Fecha» muestra «mañana» sin cortarse.
+- [ ] «Estado» muestra «en curso» sin cortarse.
+- [ ] «Título» muestra «Hechas hoy (1)» sin cortarse.
+- [ ] «Título» muestra «Renovar el dominio» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «organizador» sin cortarse.
+- [ ] «Fecha» muestra «hace 2 h» sin cortarse.
+- [ ] «Estado» muestra «hecha» sin cortarse.
+- [ ] «Texto» muestra «Detalles» sin cortarse.
+- [ ] «Atajo» muestra «Supr: borrar» sin cortarse.
+- [ ] «Texto» muestra «Revisar pagos de noviembre» sin cortarse.
+- [ ] «Etiqueta» muestra «Estado» sin cortarse.
+- [ ] «Valor» muestra «pendiente ▾» sin cortarse.
+- [ ] «Etiqueta» muestra «Proyecto» sin cortarse.
+- [ ] «Valor» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Etiqueta» muestra «Fecha» sin cortarse.
+- [ ] «Valor» muestra «hoy» sin cortarse.
+- [ ] «Etiqueta» muestra «Origen» sin cortarse.
+- [ ] «Valor» muestra «a mano» sin cortarse.
+- [ ] «Texto» muestra «Añade notas…» sin cortarse.
+- [ ] «Título» muestra «Agente» sin cortarse.
+- [ ] «Modelo» muestra «Rápido ▾» sin cortarse.
+- [ ] «Texto» muestra «¿qué tengo para hoy?» sin cortarse.
+- [ ] «Respuesta del agente 1» muestra «Reunión con Marta a las 10:00 y dentista a las 17:30. Atrasada: Enviar presupuesto a la gestoría. Vencen hoy: Revisar pagos de noviembre, Pagar la luz y Subir precios de la carta.» sin cortarse.
+- [ ] «Texto» muestra «pidefacil: revisar facturas de diciembre, llamar a Pepe el viernes» sin cortarse.
+- [ ] «Respuesta del agente 2» muestra «He propuesto dos tareas en pidefacil: revisar facturas de diciembre y llamar a Pepe el viernes 4.» sin cortarse.
+- [ ] «Texto» muestra «Revisar 2 propuestas» sin cortarse.
+- [ ] «Marcador de texto» muestra «Escribe lo que quieras apuntar o preguntar» sin cortarse.
+- [ ] «Ayuda» muestra «Intro envía · Mayús+Intro, salto de línea» sin cortarse.
+- [ ] «PC conectado» muestra «● PC conectado» sin cortarse.
+- [ ] «Estado del agente» muestra «Agente: Rápido · listo» sin cortarse.
+- [ ] «Avisos pendientes» muestra «1 aviso pendiente» sin cortarse.
+- [ ] «Selección» muestra «1 de 11 seleccionada» sin cortarse.
+- [ ] «Sincronizado» muestra «Sincronizado hace 5 min» sin cortarse.
+- [ ] «Ventana de confirmación (velo)» anclado top-left con desplazamiento (0, 0).
+- [ ] «Ventana de confirmación» anclado center con desplazamiento (0, 0).
+- [ ] «Título de la ventana» muestra «Organizador» sin cortarse.
+- [ ] «Título» muestra «Revisa lo que ha preparado el agente» sin cortarse.
+- [ ] «Subtítulo» muestra «Corrige lo que haga falta. Solo se guarda lo que dejes marcado.» sin cortarse.
+- [ ] «Columna Tipo» muestra «Tipo» sin cortarse.
+- [ ] «Columna Título» muestra «Qué se guardará» sin cortarse.
+- [ ] «Columna Proyecto» muestra «Proyecto» sin cortarse.
+- [ ] «Columna Fecha» muestra «Fecha» sin cortarse.
+- [ ] «Tipo» muestra «tarea» sin cortarse.
+- [ ] «Texto» muestra «Revisar facturas de diciembre» sin cortarse.
+- [ ] «Proyecto» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Fecha» muestra «sin fecha» sin cortarse.
+- [ ] «Tipo» muestra «tarea» sin cortarse.
+- [ ] «Texto» muestra «Llamar a Pepe» sin cortarse.
+- [ ] «Proyecto» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Fecha» muestra «viernes 4» sin cortarse.
+- [ ] «Tipo» muestra «cambiar» sin cortarse.
+- [ ] «Texto» muestra «“Revisar pagos”: estado → hecha» sin cortarse.
+- [ ] «Proyecto» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Tipo» muestra «nota» sin cortarse.
+- [ ] «Texto» muestra «Comprar pilas» sin cortarse.
+- [ ] «Proyecto» muestra «casa ▾» sin cortarse.
+- [ ] «Fecha» muestra «mañana» sin cortarse.
+- [ ] «Descartar todo» muestra «Descartar todo» sin cortarse.
+- [ ] «Decidir después» muestra «Decidir después» sin cortarse.
+- [ ] «Guardar las marcadas» muestra «Guardar las marcadas (3)» sin cortarse.
+- [ ] «Menú contextual (capa)» anclado top-left con desplazamiento (0, 0).
+- [ ] «Menú contextual de la tarea» anclado top-left con desplazamiento (520, 339).
+- [ ] «Etiqueta» muestra «Marcar como hecha» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+Intro» sin cortarse.
+- [ ] «Etiqueta» muestra «Poner en curso» sin cortarse.
+- [ ] «Etiqueta» muestra «Cambiar fecha…» sin cortarse.
+- [ ] «Atajo» muestra «▸» sin cortarse.
+- [ ] «Etiqueta» muestra «Cambiar de proyecto…» sin cortarse.
+- [ ] «Atajo» muestra «▸» sin cortarse.
+- [ ] «Etiqueta» muestra «Copiar título» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+C» sin cortarse.
+- [ ] «Etiqueta» muestra «Borrar» sin cortarse.
+- [ ] «Atajo» muestra «Supr» sin cortarse.
+
+### Escenario «Hoy · Menú contextual (clic derecho)»
+
+- [ ] «Menú contextual (capa)» visible.
+
+### Escenario «Hoy · Ventana de confirmación abierta»
+
+- [ ] «Ventana de confirmación (velo)» visible.
+
+## Ficha de proyecto
+
+### Viewport Escritorio 1440×900
+
+- [ ] «Ventana» anclado top-left con desplazamiento (0, 0).
+- [ ] «Menú Archivo» muestra «Archivo» sin cortarse.
+- [ ] «Menú Edición» muestra «Edición» sin cortarse.
+- [ ] «Menú Ver» muestra «Ver» sin cortarse.
+- [ ] «Menú Agente» muestra «Agente» sin cortarse.
+- [ ] «Marcador de texto» muestra «Buscar en todo» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+K» sin cortarse.
+- [ ] «Texto» muestra «Apuntar» sin cortarse.
+- [ ] «Atajo» muestra «Mayús+F2» sin cortarse.
+- [ ] «Texto» muestra «Navegación» sin cortarse.
+- [ ] «Etiqueta» muestra «Hoy» sin cortarse.
+- [ ] «Cuenta» muestra «5» sin cortarse.
+- [ ] «Etiqueta» muestra «Calendario» sin cortarse.
+- [ ] «Etiqueta» muestra «Notas e ideas» sin cortarse.
+- [ ] «Etiqueta» muestra «Bandeja» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Texto» muestra «Proyectos» sin cortarse.
+- [ ] «Nombre» muestra «pidefacil» sin cortarse.
+- [ ] «Cuenta» muestra «5» sin cortarse.
+- [ ] «Nombre» muestra «organizador» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Nombre» muestra «casa» sin cortarse.
+- [ ] «Cuenta» muestra «1» sin cortarse.
+- [ ] «Nombre» muestra «web antigua (parado)» sin cortarse.
+- [ ] «Etiqueta» muestra «Ajustes» sin cortarse.
+- [ ] «Etiqueta» muestra «Hoy» sin cortarse.
+- [ ] «Etiqueta» muestra «Calendario» sin cortarse.
+- [ ] «Etiqueta» muestra «pidefacil» sin cortarse.
+- [ ] «Etiqueta» muestra «Nueva tarea» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+N» sin cortarse.
+- [ ] «Etiqueta» muestra «Nueva nota» sin cortarse.
+- [ ] «Atajo» muestra «Ctrl+Mayús+N» sin cortarse.
+- [ ] «Etiqueta» muestra «Estado del proyecto: activo ▾» sin cortarse.
+- [ ] «Nombre» muestra «pidefacil» sin cortarse.
+- [ ] «Resumen» muestra «Activo · 5 tareas abiertas · 1 atrasada · última actividad hoy» sin cortarse.
+- [ ] «Título» muestra «Atrasadas (1)» sin cortarse.
+- [ ] «Título» muestra «Enviar presupuesto a la gestoría» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «30 nov» sin cortarse.
+- [ ] «Estado» muestra «atrasada» sin cortarse.
+- [ ] «Título» muestra «Hoy (2)» sin cortarse.
+- [ ] «Título» muestra «Revisar pagos de noviembre» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «hoy» sin cortarse.
+- [ ] «Estado» muestra «pendiente» sin cortarse.
+- [ ] «Título» muestra «Subir precios de la carta» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «hoy» sin cortarse.
+- [ ] «Estado» muestra «pendiente» sin cortarse.
+- [ ] «Título» muestra «Próximas (2)» sin cortarse.
+- [ ] «Título» muestra «Revisar el error 500 del pago con tarjeta» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «mañana» sin cortarse.
+- [ ] «Estado» muestra «pendiente» sin cortarse.
+- [ ] «Título» muestra «Llamar a Juan por el contrato» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Fecha» muestra «viernes 4» sin cortarse.
+- [ ] «Estado» muestra «pendiente» sin cortarse.
+- [ ] «Título» muestra «En curso (1)» sin cortarse.
+- [ ] «Título» muestra «Preparar el despliegue» sin cortarse.
+- [ ] «Nombre de proyecto» muestra «pidefacil» sin cortarse.
+- [ ] «Estado» muestra «en curso» sin cortarse.
+- [ ] «Título» muestra «Notas e ideas» sin cortarse.
+- [ ] «Subtítulo» muestra «2 notas · 1 idea» sin cortarse.
+- [ ] «Título» muestra «Acceso del cliente a la carta» sin cortarse.
+- [ ] «Resumen» muestra «Editada hoy · enlace por QR en cada mesa, sin registro.» sin cortarse.
+- [ ] «Título» muestra «Contrato con la gestoría» sin cortarse.
+- [ ] «Resumen» muestra «Hace 3 días · pendiente de que Juan confirme las condiciones.» sin cortarse.
+- [ ] «Título» muestra «Idea: avisar al cliente cuando el pago falla» sin cortarse.
+- [ ] «Resumen» muestra «Idea · relacionada con el error 500 del pago con tarjeta.» sin cortarse.
+- [ ] «Título» muestra «Agente» sin cortarse.
+- [ ] «Modelo» muestra «Rápido ▾» sin cortarse.
+- [ ] «Texto» muestra «¿qué tengo para hoy?» sin cortarse.
+- [ ] «Respuesta del agente 1» muestra «Reunión con Marta a las 10:00 y dentista a las 17:30. Atrasada: Enviar presupuesto a la gestoría. Vencen hoy: Revisar pagos de noviembre, Pagar la luz y Subir precios de la carta.» sin cortarse.
+- [ ] «Texto» muestra «pidefacil: revisar facturas de diciembre, llamar a Pepe el viernes» sin cortarse.
+- [ ] «Respuesta del agente 2» muestra «He propuesto dos tareas en pidefacil: revisar facturas de diciembre y llamar a Pepe el viernes 4.» sin cortarse.
+- [ ] «Texto» muestra «Revisar 2 propuestas» sin cortarse.
+- [ ] «Marcador de texto» muestra «Escribe lo que quieras apuntar o preguntar» sin cortarse.
+- [ ] «Ayuda» muestra «Intro envía · Mayús+Intro, salto de línea» sin cortarse.
+- [ ] «PC conectado» muestra «● PC conectado» sin cortarse.
+- [ ] «Estado del agente» muestra «Agente: Rápido · listo» sin cortarse.
+- [ ] «Avisos pendientes» muestra «1 aviso pendiente» sin cortarse.
+- [ ] «Selección» muestra «Miércoles 2 de diciembre» sin cortarse.
+- [ ] «Sincronizado» muestra «Sincronizado hace 5 min» sin cortarse.
+
+## Ventanita de confirmación
+
+### Viewport Ventanita 760×540
+
+- [ ] «Ventana de confirmación» anclado center con desplazamiento (0, 0).
+- [ ] «Título de la ventana» muestra «Organizador» sin cortarse.
+- [ ] «Título» muestra «Revisa lo que ha preparado el agente» sin cortarse.
+- [ ] «Subtítulo» muestra «Corrige lo que haga falta. Solo se guarda lo que dejes marcado.» sin cortarse.
+- [ ] «Columna Tipo» muestra «Tipo» sin cortarse.
+- [ ] «Columna Título» muestra «Qué se guardará» sin cortarse.
+- [ ] «Columna Proyecto» muestra «Proyecto» sin cortarse.
+- [ ] «Columna Fecha» muestra «Fecha» sin cortarse.
+- [ ] «Tipo» muestra «tarea» sin cortarse.
+- [ ] «Texto» muestra «Revisar facturas de diciembre» sin cortarse.
+- [ ] «Proyecto» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Fecha» muestra «sin fecha» sin cortarse.
+- [ ] «Tipo» muestra «tarea» sin cortarse.
+- [ ] «Texto» muestra «Llamar a Pepe» sin cortarse.
+- [ ] «Proyecto» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Fecha» muestra «viernes 4» sin cortarse.
+- [ ] «Tipo» muestra «cambiar» sin cortarse.
+- [ ] «Texto» muestra «“Revisar pagos”: estado → hecha» sin cortarse.
+- [ ] «Proyecto» muestra «pidefacil ▾» sin cortarse.
+- [ ] «Tipo» muestra «nota» sin cortarse.
+- [ ] «Texto» muestra «Comprar pilas» sin cortarse.
+- [ ] «Proyecto» muestra «casa ▾» sin cortarse.
+- [ ] «Fecha» muestra «mañana» sin cortarse.
+- [ ] «Descartar todo» muestra «Descartar todo» sin cortarse.
+- [ ] «Decidir después» muestra «Decidir después» sin cortarse.
+- [ ] «Guardar las marcadas» muestra «Guardar las marcadas (3)» sin cortarse.
+
+## Revisión manual
+
+- [ ] La jerarquía visual y el estilo coinciden con las capturas (no verificable automáticamente).

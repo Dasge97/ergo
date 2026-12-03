@@ -1,0 +1,21 @@
+[
+  {
+    "id": "ebb67d28-fef7-4e36-8242-69a31fe3b7ad",
+    "title": "Dirección visual: C · Estación de trabajo, elegida",
+    "status": "approved",
+    "scope": {
+      "nodeIds": [],
+      "tokenIds": [],
+      "screenIds": [
+        "dir-c"
+      ],
+      "componentIds": [],
+      "propertyPaths": []
+    },
+    "rationale": "Apuntada desde la conversación con el asistente.",
+    "softIntent": "El usuario eligió la dirección C (estación de trabajo: árbol de proyectos, pestañas, lista agrupada, barra de estado) con la paleta clara de Windows 11 y acento gris oscuro #2b2b2b. No hay más direcciones pendientes.",
+    "constraints": [],
+    "rejected": [],
+    "approvedSnapshotId": "3285d93d-4e17-41bb-9559-622b2c7d59a2"
+  }
+]

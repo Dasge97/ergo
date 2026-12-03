@@ -1,0 +1,49 @@
+{
+  "name": "organizador",
+  "productName": "Ergo",
+  "version": "1.2.0",
+  "description": "Ergo: tareas, notas y calendario, con chat y Mayús + F2",
+  "main": "src/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "space.code-hive.organizador",
+    "productName": "Ergo",
+    "artifactName": "Ergo-Setup-${version}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ergo"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://organizador.code-hive.space/descargas/"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  }
+}

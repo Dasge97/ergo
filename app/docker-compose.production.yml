@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    image: organizador-app:latest
+    container_name: organizador-app
+    restart: unless-stopped
+    volumes:
+      # base de datos, copias, usuario, clave de sesiones e instaladores
+      - organizador_datos:/data
+    ports:
+      - "127.0.0.1:4163:3000"
+
+volumes:
+  organizador_datos:
+    name: organizador_datos

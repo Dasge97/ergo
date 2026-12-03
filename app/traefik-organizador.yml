@@ -1,0 +1,17 @@
+# Ejemplo de configuración dinámica de Traefik. Cambia el dominio y cópialo a tu carpeta de configuración dinámica.
+# Sin basicAuth: la aplicación tiene su propia pantalla de entrar, y el MCP y las descargas no pueden llevarlo.
+http:
+  routers:
+    organizador:
+      rule: Host(`organizador.example.com`)
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: organizador
+
+  services:
+    organizador:
+      loadBalancer:
+        servers:
+          - url: http://127.0.0.1:4163

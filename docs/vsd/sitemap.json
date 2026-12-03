@@ -1,0 +1,138 @@
+{
+  "project": "Organizador",
+  "kind": "web",
+  "views": [
+    {
+      "id": "cal",
+      "name": "Calendario (mes)",
+      "route": "/calendario",
+      "purpose": "El mes de un vistazo: eventos y tareas con fecha, con la agenda del día seleccionado y el chat del agente a la derecha.",
+      "access": "signed-in",
+      "data": "Eventos (hora, aviso, todo el día) y tareas con fecha del mes, día seleccionado",
+      "longPage": false,
+      "viewports": [
+        "desktop"
+      ],
+      "states": [],
+      "linksTo": [],
+      "sharedComponents": [
+        "comp-titlebar",
+        "comp-nav",
+        "comp-nav-sel",
+        "comp-proy",
+        "comp-tab",
+        "comp-tab-act",
+        "comp-btn-sec",
+        "comp-btn-pri",
+        "comp-btn-txt",
+        "comp-dia-fuera",
+        "comp-dia",
+        "comp-dia-hoy",
+        "comp-chat",
+        "comp-status"
+      ],
+      "captures": []
+    },
+    {
+      "id": "dir-c",
+      "name": "Dirección C — Estación de trabajo",
+      "route": "/hoy",
+      "purpose": "Qué toca hoy: lo que propone el agente, lo atrasado, lo de hoy y lo que está en curso, con el detalle editable de la tarea seleccionada y el chat del agente siempre a la vista.",
+      "access": "signed-in",
+      "data": "Tareas, eventos, bandeja y apuntes de agentes del día, con su proyecto, fecha y estado",
+      "longPage": false,
+      "viewports": [
+        "desktop"
+      ],
+      "states": [
+        {
+          "id": "sc-c-menu",
+          "name": "Hoy · Menú contextual (clic derecho)"
+        },
+        {
+          "id": "sc-c-confirmar",
+          "name": "Hoy · Ventana de confirmación abierta"
+        }
+      ],
+      "linksTo": [],
+      "sharedComponents": [
+        "comp-titlebar",
+        "comp-nav",
+        "comp-nav-sel",
+        "comp-proy",
+        "comp-tab",
+        "comp-tab-act",
+        "comp-btn-pri",
+        "comp-btn-txt",
+        "comp-chat",
+        "comp-status",
+        "comp-grupo",
+        "comp-fila",
+        "comp-fila-sel",
+        "comp-fila-curso",
+        "comp-fila-hecha",
+        "comp-grupo-atras",
+        "comp-fila-atras",
+        "comp-grupo-ag",
+        "comp-fila-ag",
+        "comp-fila-ev",
+        "comp-campo-foco",
+        "comp-menu-item",
+        "comp-menu-item-peligro",
+        "comp-dialogo"
+      ],
+      "captures": []
+    },
+    {
+      "id": "cg23-cal",
+      "name": "Ficha de proyecto",
+      "route": "/proyectos/pidefacil",
+      "purpose": "Todo lo de un proyecto en un sitio: tareas por estado, notas e ideas, y el chat del agente con el contexto del proyecto.",
+      "access": "signed-in",
+      "data": "Proyecto (nombre, color, estado), sus tareas con fecha y estado, notas e ideas",
+      "longPage": false,
+      "viewports": [
+        "desktop"
+      ],
+      "states": [],
+      "linksTo": [],
+      "sharedComponents": [
+        "comp-titlebar",
+        "comp-nav",
+        "comp-proy",
+        "comp-tab",
+        "comp-tab-act",
+        "comp-btn-sec",
+        "comp-btn-pri",
+        "comp-btn-txt",
+        "comp-chat",
+        "comp-status",
+        "comp-proy-sel",
+        "comp-grupo",
+        "comp-fila",
+        "comp-fila-curso",
+        "comp-grupo-atras",
+        "comp-fila-atras"
+      ],
+      "captures": []
+    },
+    {
+      "id": "ventanita",
+      "name": "Ventanita de confirmación",
+      "route": "/confirmar",
+      "purpose": "Ventana pequeña donde se revisa, corrige y confirma lo que el agente ha convertido en tareas o eventos antes de guardarlo.",
+      "access": "signed-in",
+      "data": "Propuestas del agente: tipo, texto, proyecto, fecha y si están marcadas",
+      "longPage": false,
+      "viewports": [
+        "ventanita"
+      ],
+      "states": [],
+      "linksTo": [],
+      "sharedComponents": [
+        "comp-dialogo"
+      ],
+      "captures": []
+    }
+  ]
+}

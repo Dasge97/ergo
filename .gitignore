@@ -1,0 +1,9 @@
+node_modules/
+dist/
+datos/
+out/
+release/
+*.log
+.env
+.env.*
+.vscode/

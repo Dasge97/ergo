@@ -1,0 +1,140 @@
+{
+  "format": "vsd-design-contract",
+  "formatVersion": 1,
+  "exportId": "5a56966c-4330-4aec-9539-a54bc4ee981c",
+  "projectId": "b11b4418-3d4d-4bcb-98d1-be3bd5433ab8",
+  "projectName": "Organizador",
+  "snapshotId": "7f0f2c3c-ecdf-4d9a-9ea9-501701a61c64",
+  "sourceRevision": 68,
+  "schemaVersion": 2,
+  "rendererVersion": "1.0.0",
+  "createdAt": "2026-12-02T23:18:36.913Z",
+  "status": "approved",
+  "viewports": [
+    "phone",
+    "tablet",
+    "desktop",
+    "ventanita"
+  ],
+  "scenarios": [
+    "sc-c-menu",
+    "sc-c-confirmar"
+  ],
+  "files": [
+    {
+      "path": "acceptance.md",
+      "sha256": "bd064c82409201cc4134fa7654a3106419a3b972dbc85819c226d852aec4b2dd",
+      "bytes": 31891
+    },
+    {
+      "path": "BUILD.md",
+      "sha256": "681d2d7c35fba00bc10d4c051c1dd9521c34615e5e5f619bfa0aca52bb784b96",
+      "bytes": 10398
+    },
+    {
+      "path": "components.md",
+      "sha256": "723b81daeb5b75088ba7035157ad992a60957dab64cadfa45d37e0fc8a926436",
+      "bytes": 41172
+    },
+    {
+      "path": "decisions.json",
+      "sha256": "3bc9aca9f179b37b935586811707c23d25eb7b4e938fef8436e567c1ec5ff66f",
+      "bytes": 743
+    },
+    {
+      "path": "design-tokens.json",
+      "sha256": "9dc523576d0cf76bc61fa076cbf7f7de6c99c15c0e4fabbb3ec7bbe228c001d5",
+      "bytes": 4338
+    },
+    {
+      "path": "design.document.json",
+      "sha256": "9628eb27cd4f9c79a8ff030aa30ffb2df989c6eef3ff983092e81843a66039c9",
+      "bytes": 420300
+    },
+    {
+      "path": "DESIGN.md",
+      "sha256": "d8ff204281f27bbcbecec986b4958f8b58d2e571b1664b06225a561cfa7bf525",
+      "bytes": 71065
+    },
+    {
+      "path": "interaction-spec.md",
+      "sha256": "a3058727b70ce3894b769467db997f38588eff4a4f4541214688d23c457d9ab5",
+      "bytes": 3024
+    },
+    {
+      "path": "layout.json",
+      "sha256": "6f5c7c77bba3f607f4be4479cb0189082fcbfbd0594b33007342ba560111e31f",
+      "bytes": 474571
+    },
+    {
+      "path": "references/2a67b7ce-feea-4654-835c-9207154fe887.png",
+      "sha256": "aecb9c6ae6446f9da70a14f1795eba712b6cacb0555a19a9ecd99d065631e577",
+      "bytes": 116920
+    },
+    {
+      "path": "references/3c59e6ef-9357-4628-81d9-933aa590d5cc.png",
+      "sha256": "003f89c2b84a58b7d0c5a51f3f14718631a785c0b74b09344add71f0d3dc0e19",
+      "bytes": 127626
+    },
+    {
+      "path": "references/745bb528-d124-4073-8a05-96bd912cc048.png",
+      "sha256": "d11dcb5d9170e0d90bce0711e1da32e7ba4a39d1b1307aa0c1d189961f84d108",
+      "bytes": 13354
+    },
+    {
+      "path": "references/82ced623-408c-48aa-880a-93f27c488828.png",
+      "sha256": "04eadba71d422eaa03b71b05aa31bd88a2805064c7f95e574fe99f780bed1062",
+      "bytes": 135490
+    },
+    {
+      "path": "references/annotations.json",
+      "sha256": "10c022012070c66ac6c342fddc9dcf8704416293dbfbddc0984dfc38037425bc",
+      "bytes": 2641
+    },
+    {
+      "path": "references/e89a59e5-6b78-46c3-aa85-df1fea316445.png",
+      "sha256": "af40ed86a983c29e7b991d51a21c49050c5e1b52504a887d305b07f497b3dfe1",
+      "bytes": 109700
+    },
+    {
+      "path": "screens/cal/desktop/base.png",
+      "sha256": "62b4dcdcb8e5add6e5f8a9ddf01e27b12196279068e9e77ed173eda51284a126",
+      "bytes": 135736
+    },
+    {
+      "path": "screens/cg23-cal/desktop/base.png",
+      "sha256": "10048d2e09484e7cb223af02bd739c0e159673885993e92cd535972027d52666",
+      "bytes": 156391
+    },
+    {
+      "path": "screens/comps/desktop/base.png",
+      "sha256": "b8a342c1f466ffcd1e9685eafd5f825dea198339f00d914515af5d78278e2fa2",
+      "bytes": 243353
+    },
+    {
+      "path": "screens/dir-c/desktop/base.png",
+      "sha256": "57ea6f7b2c7ff71854bbb3a190851b06b81936291e23bd7a0469e70e71906b59",
+      "bytes": 162967
+    },
+    {
+      "path": "screens/dir-c/desktop/sc-c-confirmar.png",
+      "sha256": "ab7ecfd82627e435df07da2ca62b9195c593ff9eb40cc3b4d1b184671400dbcf",
+      "bytes": 195696
+    },
+    {
+      "path": "screens/dir-c/desktop/sc-c-menu.png",
+      "sha256": "2da6488389b68554dbcbcc43f776d01f3cd4f1853e8c4b50ce82ce663cb822d6",
+      "bytes": 171647
+    },
+    {
+      "path": "screens/ventanita/ventanita/base.png",
+      "sha256": "99bade59bc890c49cb5b90c8268a3769fe6b8705095a54f40fdc19bd22fa956b",
+      "bytes": 50392
+    },
+    {
+      "path": "sitemap.json",
+      "sha256": "289d39540ae82f1b98003f7dcbb5b15ac205608370961d6524c3a3487f788b09",
+      "bytes": 4113
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+// Datos que usan varias pantallas: proyectos y tipos. Se recargan cuando el servidor avisa de un cambio.
+import { get } from './api';
+import type { Proyecto, Tipo } from './tipos';
+
+export const estado = {
+  proyectos: [] as Proyecto[],
+  tipos: [] as Tipo[],
+};
+
+export async function cargarComunes() {
+  const [p, t] = await Promise.all([get<{ proyectos: Proyecto[] }>('/api/proyectos'), get<{ tipos: Tipo[] }>('/api/tipos')]);
+  estado.proyectos = p.proyectos;
+  estado.tipos = t.tipos;
+}
+
+export const proyectoPorId = (id: string | null) => estado.proyectos.find((p) => p.id === id) ?? null;
+export const proyectosAbiertos = () => estado.proyectos.filter((p) => p.estado !== 'cerrado');
+export const opcionesProyecto = (vacio = 'Sin proyecto'): [string, string][] => [
+  ['', vacio],
+  ...proyectosAbiertos().map((p) => [p.nombre, p.nombre] as [string, string]),
+];

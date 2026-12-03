@@ -1,0 +1,18 @@
+{
+  "name": "organizador-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Servidor del organizador: API, MCP, avisos y descargas",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test ../../pruebas/servidor/*.test.mjs"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

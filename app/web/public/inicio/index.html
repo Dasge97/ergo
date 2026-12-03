@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Ergo · La forma ergonómica de organizar tu día</title>
+  <meta name="description" content="Ergo es la forma ergonómica de organizar tu día. Tareas, notas, ideas y calendario por proyectos, en todos tus PCs. Escribe como en un papel, un agente con tu Claude Code lo ordena y tú lo confirmas." />
+  <link rel="icon" href="/icono.png" type="image/png" />
+  <link rel="stylesheet" href="/inicio/inicio.css" />
+  <script>
+    // tema guardado antes de pintar, para no ver un parpadeo
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (t === 'claro') document.documentElement.dataset.theme = 'light';
+      if (t === 'oscuro') document.documentElement.dataset.theme = 'dark';
+    })();
+  </script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <header class="cabecera">
+    <div class="ancho cabecera-fila">
+      <a class="marca" href="/" aria-label="Ergo, inicio">
+        <img class="logo" src="/icono.png" width="28" height="28" alt="" />
+        <span class="palabra">ergo</span>
+      </a>
+      <nav class="enlaces" aria-label="Secciones">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#que-hace">Qué hace</a>
+        <a href="#descargar">Descargar</a>
+        <a href="https://github.com/Dasge97/ergo" rel="noopener">Código</a>
+      </nav>
+      <div class="acciones-cabecera">
+        <a class="btn secundario" href="/hoy">Entrar</a>
+        <a class="btn principal" href="/descargas/ultima" data-descarga>Descargar</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- portada -->
+    <section class="portada">
+      <div class="ancho portada-texto">
+        <div>
+        <p class="antetitulo mono">Para Windows · con tu Claude Code</p>
+        <h1>Apunta en una línea.<br />El agente lo ordena.</h1>
+        </div>
+        <div>
+        <p class="entradilla">Ergo es la forma ergonómica de organizar tu día. Tareas, notas, ideas y calendario por proyectos, en todos tus PCs. Escribe como lo harías en un papel, revisa lo que ha entendido el agente y queda cada cosa en su sitio.</p>
+        <div class="botones">
+          <a class="btn principal grande" href="/descargas/ultima" data-descarga>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Descargar para Windows
+          </a>
+          <a class="btn secundario grande" href="/hoy">Entrar en la web</a>
+        </div>
+        <p class="meta mono" data-version>Windows 10 y 11 · se actualiza sola</p>
+        </div>
+      </div>
+      <div class="ancho">
+        <figure class="ventana">
+          <img src="/inicio/img/portada.png" width="1440" height="900" alt="La ventana de Ergo: a la izquierda la navegación y los proyectos, en el centro la lista de Hoy agrupada en Para revisar, Atrasadas y Hoy, y a la derecha el detalle de la tarea elegida y el chat con el agente." />
+          <span class="controles" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>
+          </span>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Mayús + F2 -->
+    <section class="bloque atajo-bloque">
+      <div class="ancho dos-columnas">
+        <div>
+          <p class="antetitulo mono">Desde cualquier programa</p>
+          <h2>Una idea no espera a que abras nada</h2>
+          <p>Pulsa <kbd>Mayús</kbd> + <kbd>F2</kbd> donde estés, en el editor, en el navegador o en una llamada. Escribe una línea y pulsa Intro. Se guarda al momento en tus notas y el agente la convierte en tarea, evento o nota para que solo tengas que confirmarla.</p>
+        </div>
+        <div class="escritorio-falso" aria-hidden="true">
+          <div class="app-falsa">
+            <span></span><span></span><span class="corta"></span><span></span><span class="corta"></span><span></span>
+          </div>
+          <img class="caja-rapida" src="/inicio/img/apuntar-rapido.png" width="560" height="132" alt="" />
+          <div class="teclas"><kbd>Mayús</kbd><span>+</span><kbd>F2</kbd></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- cómo funciona -->
+    <section class="bloque" id="como-funciona">
+      <div class="ancho">
+        <p class="antetitulo mono">Cómo funciona</p>
+        <h2>Tú escribes, el agente propone, tú decides</h2>
+        <ol class="pasos">
+          <li>
+            <span class="numero mono">01</span>
+            <h3>Escribe como en un papel</h3>
+            <p class="ejemplo mono">pidefacil: revisar pagos, llamar a Juan el viernes</p>
+            <p>Sin formularios. Nombra el proyecto si quieres; el agente reconoce sus alias.</p>
+          </li>
+          <li>
+            <span class="numero mono">02</span>
+            <h3>El agente lo convierte</h3>
+            <ul class="propuestas" aria-label="Lo que propone el agente">
+              <li><span class="tipo mono">tarea</span> Revisar pagos <span class="proyecto"><i class="punto"></i>pidefacil</span></li>
+              <li><span class="tipo mono">tarea</span> Llamar a Juan <span class="fecha mono">viernes 4</span></li>
+            </ul>
+            <p>Usa el Claude Code de tu PC con tu suscripción, y responde en un par de segundos.</p>
+          </li>
+          <li>
+            <span class="numero mono">03</span>
+            <h3>Confirmas y listo</h3>
+            <p class="confirmado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Guardados 2 apuntes en pidefacil</p>
+            <p>Nada se guarda sin que lo veas. Corrige un campo si hace falta y pulsa Guardar.</p>
+          </li>
+        </ol>
+        <figure class="ventana ventana-dialogo">
+          <img src="/inicio/img/propuestas.png" width="1440" height="900" loading="lazy" alt="La ventana de confirmación con dos tareas propuestas por el agente, cada una con su tipo, texto, proyecto y fecha corregibles, y los botones Descartar todo, Decidir después y Guardar." />
+        </figure>
+      </div>
+    </section>
+
+    <!-- qué hace -->
+    <section class="bloque fondo-suave" id="que-hace">
+      <div class="ancho">
+        <p class="antetitulo mono">Qué hace</p>
+        <h2>Todo lo que tienes entre manos, en un solo sitio</h2>
+        <div class="rejilla">
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <h3>Por proyectos</h3>
+            <p>Cada proyecto con sus tareas por estado, sus notas, sus ideas y sus fechas. Arrastra una tarea a otro proyecto y cambia de sitio.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+            <h3>Calendario de verdad</h3>
+            <p>Mes, semana y agenda. Haz doble clic en un día para apuntar y arrastra para cambiar la fecha.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 20h8M12 16v4"/></svg>
+            <h3>En todos tus PCs</h3>
+            <p>Los datos viven en tu servidor. Abre cualquier PC y está todo igual, al momento.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2"/></svg>
+            <h3>Avisos en el móvil</h3>
+            <p>Antes de cada evento y por la mañana con lo que vence hoy. Llegan aunque todos tus PCs estén apagados.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 14.1 8.5 19.5l-1.4-5.4L1.5 12.5l5.6-1.4L8.5 5.5l1.4 5.6 5.6 1.4zM19 3v4M21 5h-4"/></svg>
+            <h3>Cualquier Claude puede apuntar</h3>
+            <p>Desde cualquier sesión de Claude Code: «apunta que mañana reviso este error». Te aparece en Hoy como novedad.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
+            <h3>Hecho para el teclado</h3>
+            <p><kbd>Ctrl</kbd>+<kbd>N</kbd> tarea nueva, <kbd>Ctrl</kbd>+<kbd>Intro</kbd> hecha, <kbd>Ctrl</kbd>+<kbd>K</kbd> buscar. Cada acción enseña su atajo.</p>
+          </article>
+        </div>
+        <div class="capturas">
+          <figure>
+            <div class="ventana"><img src="/inicio/img/calendario.png" width="1440" height="900" loading="lazy" alt="Calendario de diciembre con eventos y tareas en sus días y la agenda del día elegido a la derecha." /></div>
+            <figcaption>Calendario con la agenda del día al lado</figcaption>
+          </figure>
+          <figure>
+            <div class="ventana"><img src="/inicio/img/menu.png" width="1440" height="900" loading="lazy" alt="Menú de clic derecho sobre una tarea con marcar como hecha, poner en curso, cambiar fecha, cambiar de proyecto, editar, copiar y borrar." /></div>
+            <figcaption>Clic derecho, como en cualquier programa</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- descarga -->
+    <section class="descarga" id="descargar">
+      <div class="ancho descarga-fila">
+        <div>
+          <h2>Empieza a apuntar en un minuto</h2>
+          <p>Descarga el instalador, inicia sesión y la aplicación se encarga del resto: se queda junto al reloj, arranca con Windows y se actualiza sola.</p>
+          <ul class="requisitos">
+            <li>Windows 10 u 11</li>
+            <li>Claude Code con tu sesión iniciada, para el chat con el agente</li>
+            <li>La web funciona en cualquier navegador</li>
+          </ul>
+        </div>
+        <div class="descarga-boton">
+          <img class="icono-app" src="/inicio/img/icono.png" width="64" height="64" alt="" />
+          <a class="btn claro grande" href="/descargas/ultima" data-descarga>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Descargar para Windows
+          </a>
+          <p class="mono" data-version-final>Instalador para Windows</p>
+          <p class="nota">Windows puede avisar de que la aplicación no está firmada. Pulsa «Más información» y «Ejecutar de todas formas».</p>
+          <a class="enlace-codigo" href="https://github.com/Dasge97/ergo" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg> El código está en GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="ancho pie-fila">
+      <span>Ergo · uso personal</span>
+      <div class="tema" role="radiogroup" aria-label="Tema">
+        <button type="button" role="radio" data-tema="sistema">Sistema</button>
+        <button type="button" role="radio" data-tema="claro">Claro</button>
+        <button type="button" role="radio" data-tema="oscuro">Oscuro</button>
+      </div>
+      <a class="pie-github" href="https://github.com/Dasge97/ergo" rel="noopener" aria-label="Código en GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg> GitHub</a>
+      <a href="/hoy">Entrar</a>
+    </div>
+  </footer>
+
+  <script src="/inicio/inicio.js" defer></script>
+</body>
+</html>

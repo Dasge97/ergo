@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+  <title>Ergo</title>
+  <style>
+    :root { color-scheme: light dark; --fondo: #fbfbfc; --texto: #1b1b1b; --suave: #4f565e; --principal: #2b2b2b; --sobre: #fff; }
+    @media (prefers-color-scheme: dark) { :root { --fondo: #24282e; --texto: #e8eaed; --suave: #a9b0b8; --principal: #d5d9de; --sobre: #1b1b1b; } }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--fondo); color: var(--texto); font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+    main { max-width: 420px; text-align: center; display: flex; flex-direction: column; gap: 12px; padding: 24px; }
+    h1 { font-size: 20px; margin: 0; font-weight: 600; }
+    p { margin: 0; color: var(--suave); line-height: 1.5; }
+    button { margin-top: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--principal); color: var(--sobre); font: inherit; font-weight: 500; cursor: pointer; justify-self: center; }
+    button:focus-visible { outline: 2px solid var(--principal); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>No hay conexión con Ergo</h1>
+    <p>Comprueba que tienes internet. Mayús + F2 seguirá guardando en cuanto vuelva la conexión.</p>
+    <div><button id="r" autofocus>Volver a intentarlo</button></div>
+  </main>
+  <script>
+    const url = new URLSearchParams(location.search).get('url') || 'https://organizador.code-hive.space/hoy';
+    document.getElementById('r').addEventListener('click', () => (location.href = url));
+    setTimeout(() => (location.href = url), 30000);
+  </script>
+</body>
+</html>

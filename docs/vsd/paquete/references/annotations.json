@@ -1,0 +1,81 @@
+{
+  "references": [
+    {
+      "id": "3c59e6ef-9357-4628-81d9-933aa590d5cc",
+      "name": "portada.png"
+    },
+    {
+      "id": "82ced623-408c-48aa-880a-93f27c488828",
+      "name": "propuestas.png"
+    },
+    {
+      "id": "e89a59e5-6b78-46c3-aa85-df1fea316445",
+      "name": "calendario.png"
+    },
+    {
+      "id": "2a67b7ce-feea-4654-835c-9207154fe887",
+      "name": "proyecto.png"
+    },
+    {
+      "id": "745bb528-d124-4073-8a05-96bd912cc048",
+      "name": "apuntar-rapido.png"
+    }
+  ],
+  "annotations": [
+    {
+      "asset_id": "3c59e6ef-9357-4628-81d9-933aa590d5cc",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "note": "Pantalla Hoy actual con el chat abierto a la derecha. Tomar la estructura y el contenido (menú, tarjetas de novedades, bandeja, tareas de hoy, agenda, chat). Evitar el aspecto: parece una plantilla genérica de panel hecha por IA (tarjetas blancas redondeadas iguales, verde azulado suave, insignias de colores pastel, todo con el mismo peso).",
+      "preference": "avoid"
+    },
+    {
+      "asset_id": "82ced623-408c-48aa-880a-93f27c488828",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "note": "Ventanita de confirmación actual: lo que propone el agente, con tipo, texto, proyecto y fecha corregibles, y una casilla por apunte. Es la pieza más importante del uso diario. El contenido es correcto; el diseño se puede repensar.",
+      "preference": "neutral"
+    },
+    {
+      "asset_id": "e89a59e5-6b78-46c3-aa85-df1fea316445",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "note": "Calendario actual, vista de mes: eventos con hora y tareas con fecha, coloreados por proyecto, que se arrastran a otro día. Datos y comportamiento correctos.",
+      "preference": "neutral"
+    },
+    {
+      "asset_id": "2a67b7ce-feea-4654-835c-9207154fe887",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "note": "Ficha de un proyecto actual: alias, carpeta en este PC, subpestañas Tareas / Notas e ideas / Próximas fechas, y un campo para añadir tareas rápido.",
+      "preference": "neutral"
+    },
+    {
+      "asset_id": "745bb528-d124-4073-8a05-96bd912cc048",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "note": "Caja de Mayús + F2: ventana pequeña sin marco que sale encima de cualquier programa para apuntar en una línea. Debe seguir siendo mínima y rápida.",
+      "preference": "neutral"
+    }
+  ]
+}

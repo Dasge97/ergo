@@ -1,0 +1,287 @@
+// Aplicación de escritorio de Ergo.
+// - La ventana carga la web del servidor. La web habla con este proceso por el preload.
+// - Icono junto al reloj, arranque con Windows, una sola copia abierta.
+// - Mayús + F2: caja pequeña que guarda en la bandeja al instante.
+// - Al iniciar sesión: alta del PC, MCP registrado en Claude Code y agente del chat arrancado.
+const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, dialog, shell, nativeImage, session, Notification } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const sesion = require('./sesion.cjs');
+const claude = require('./claude.cjs');
+const { Agente } = require('./agente.cjs');
+const clasificador = require('./clasificador.cjs');
+
+const ATAJO = 'Shift+F2';
+const ORIGEN = new URL(sesion.SERVIDOR).origin;
+const ICONO = path.join(__dirname, 'icono.ico');
+
+// Carpeta de datos: la de siempre («Organizador», el nombre anterior), así no se pierde la sesión.
+// En las pruebas, otra carpeta.
+app.setPath('userData', process.env.ORGANIZADOR_DATOS_APP || path.join(app.getPath('appData'), 'Organizador'));
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+  process.exit(0);
+}
+app.setAppUserModelId('space.code-hive.organizador');
+
+let ventana = null;
+let rapida = null;
+let bandeja = null;
+let saliendo = false;
+const agente = new Agente();
+let estadoClaude = { instalado: false, sesion: false, mensaje: 'Comprobando Claude Code…' };
+let mcpOk = false;
+
+// ---------- ventana principal ----------
+function crearVentana(mostrar) {
+  ventana = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 760,
+    minHeight: 520,
+    show: false,
+    title: 'Ergo',
+    icon: ICONO,
+    autoHideMenuBar: true,
+    backgroundColor: '#e8eef4',
+    // barra de título propia (la dibuja la web) con los botones nativos de Windows
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#e8eef4', symbolColor: '#1b1b1b', height: 36 },
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      partition: sesion.PARTICION,
+      contextIsolation: true,
+      sandbox: true,
+      additionalArguments: [`--organizador-origen=${ORIGEN}`],
+    },
+  });
+  ventana.loadURL(`${sesion.SERVIDOR}/hoy`);
+  ventana.once('ready-to-show', () => mostrar && ventana.show());
+  // cerrar la ventana la esconde: la aplicación sigue junto al reloj
+  ventana.on('close', (e) => {
+    if (!saliendo) {
+      e.preventDefault();
+      ventana.hide();
+    }
+  });
+  // los enlaces de fuera se abren en el navegador
+  ventana.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  ventana.webContents.on('will-navigate', (e, url) => {
+    if (new URL(url).origin !== ORIGEN) {
+      e.preventDefault();
+      shell.openExternal(url);
+    }
+  });
+  // sin conexión: página de aviso con botón de reintentar
+  ventana.webContents.on('did-fail-load', (_e, codigo, _desc, url, principal) => {
+    if (!principal || codigo === -3) return;
+    ventana.loadFile(path.join(__dirname, 'sin-conexion.html'), { query: { url } });
+  });
+}
+function mostrarVentana() {
+  if (!ventana) crearVentana(true);
+  if (ventana.isMinimized()) ventana.restore();
+  ventana.show();
+  ventana.focus();
+}
+
+// ---------- Mayús + F2 ----------
+function crearRapida() {
+  rapida = new BrowserWindow({
+    width: 560,
+    height: 132,
+    show: false,
+    frame: false,
+    resizable: false,
+    movable: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    transparent: true,
+    icon: ICONO,
+    webPreferences: { preload: path.join(__dirname, 'rapido-preload.cjs'), contextIsolation: true, sandbox: true },
+  });
+  rapida.loadFile(path.join(__dirname, 'rapido.html'));
+  rapida.on('blur', () => rapida.hide());
+}
+function abrirRapida() {
+  if (!rapida) crearRapida();
+  rapida.center();
+  rapida.show();
+  rapida.focus();
+  rapida.webContents.send('rapido-abrir', { conSesion: !!sesion.actual() });
+}
+ipcMain.handle('rapido-guardar', async (_e, texto) => {
+  const t = String(texto ?? '').trim();
+  if (!t) return { ok: false, error: 'Escribe algo antes de guardar.' };
+  try {
+    await sesion.api('POST', '/api/bandeja', { texto: t });
+    setTimeout(() => clasificador.revisar(), 300);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+ipcMain.on('rapido-cerrar', () => rapida?.hide());
+
+// ---------- icono junto al reloj ----------
+function crearBandeja() {
+  bandeja = new Tray(nativeImage.createFromPath(ICONO).resize({ width: 16, height: 16 }));
+  bandeja.setToolTip('Ergo');
+  bandeja.on('click', mostrarVentana);
+  pintarMenu();
+}
+function pintarMenu() {
+  const inicio = app.getLoginItemSettings().openAtLogin;
+  bandeja.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Abrir Ergo', click: mostrarVentana },
+    { label: 'Apuntar rápido', accelerator: ATAJO, click: abrirRapida },
+    { type: 'separator' },
+    { label: 'Iniciar con Windows', type: 'checkbox', checked: inicio, click: (i) => (ponerInicio(i.checked), pintarMenu()) },
+    { label: 'Buscar actualizaciones', click: () => buscarActualizaciones(true) },
+    { type: 'separator' },
+    { label: 'Salir', click: () => ((saliendo = true), app.quit()) },
+  ]));
+}
+function ponerInicio(si) {
+  // ni en desarrollo ni en las pruebas (que usan otra carpeta de datos)
+  if (!app.isPackaged || process.env.ORGANIZADOR_DATOS_APP) return;
+  app.setLoginItemSettings({ openAtLogin: si, args: ['--oculto'] });
+}
+
+// ---------- sesión del PC ----------
+// La web avisa al cargar con sesión iniciada. Si este PC no tiene token (o se anuló), se da de alta.
+async function prepararSesion() {
+  if (!sesion.cargar() || !(await sesion.valida())) {
+    sesion.borrar();
+    await sesion.crearDispositivo();
+  }
+  estadoClaude = await claude.estado();
+  mcpOk = false;
+  if (estadoClaude.instalado) {
+    try {
+      mcpOk = await claude.registrarMcp(sesion.SERVIDOR, sesion.actual().token);
+    } catch (e) {
+      console.error(e.message);
+    }
+  }
+  if (estadoClaude.sesion) agente.arrancar().catch((e) => console.error('Agente:', e.message));
+  clasificador.revisar();
+  return estadoPublico();
+}
+function estadoPublico() {
+  const s = sesion.actual();
+  return { version: app.getVersion(), dispositivo: s ? { id: s.id, nombre: s.nombre } : null, claude: estadoClaude, mcp: mcpOk };
+}
+
+// Solo la web del servidor puede usar estas funciones
+const deConfianza = (e) => {
+  try {
+    return new URL(e.senderFrame.url).origin === ORIGEN;
+  } catch {
+    return false;
+  }
+};
+function manejar(canal, fn) {
+  ipcMain.handle(canal, (e, ...args) => {
+    if (!deConfianza(e)) throw new Error('origen no permitido');
+    return fn(...args);
+  });
+}
+
+let preparando = null;
+manejar('sesion-iniciada', () => (preparando ??= prepararSesion().finally(() => (preparando = null))));
+manejar('estado', async () => {
+  if (preparando) await preparando;
+  return estadoPublico();
+});
+manejar('cerrar-sesion', async () => {
+  agente.parar();
+  if (sesion.actual()) await sesion.api('POST', '/api/dispositivos/yo/anular').catch(() => {});
+  await claude.quitarMcp();
+  sesion.borrar();
+  mcpOk = false;
+  await session.fromPartition(sesion.PARTICION).clearStorageData({ storages: ['cookies'] });
+});
+manejar('colores', ({ fondo, texto }) => {
+  if (/^#[0-9a-f]{6}$/i.test(fondo) && /^#[0-9a-f]{6}$/i.test(texto)) ventana?.setTitleBarOverlay({ color: fondo, symbolColor: texto, height: 36 });
+});
+manejar('apuntar-rapido', () => abrirRapida());
+manejar('chat-enviar', (texto) => agente.enviar(texto));
+manejar('chat-nueva', () => agente.nueva());
+manejar('chat-modelo', (m) => agente.cambiarModelo(m));
+manejar('chat-historial', () => agente.historial());
+manejar('carpetas-lista', async () => (await sesion.api('GET', '/api/carpetas')).carpetas);
+manejar('carpetas-elegir', async (proyectoId, actual) => {
+  const r = await dialog.showOpenDialog(ventana, {
+    title: 'Carpeta del proyecto en este PC',
+    defaultPath: actual && fs.existsSync(actual) ? actual : app.getPath('documents'),
+    properties: ['openDirectory'],
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  await sesion.api('PUT', `/api/carpetas/${encodeURIComponent(proyectoId)}`, { ruta: r.filePaths[0] });
+  return r.filePaths[0];
+});
+manejar('carpetas-quitar', (proyectoId) => sesion.api('PUT', `/api/carpetas/${encodeURIComponent(proyectoId)}`, { ruta: '' }));
+
+agente.on('evento', (ev) => ventana?.webContents.send('chat-evento', ev));
+
+// ---------- actualizaciones ----------
+let actualizador = null;
+function buscarActualizaciones(avisarSiNada = false) {
+  if (!app.isPackaged) return;
+  try {
+    actualizador ??= require('electron-updater').autoUpdater;
+  } catch {
+    return;
+  }
+  actualizador.autoInstallOnAppQuit = true;
+  actualizador.removeAllListeners();
+  actualizador.on('update-downloaded', (info) => {
+    new Notification({ title: 'Ergo', body: `La versión ${info.version} está lista. Se instalará al cerrar la aplicación.`, icon: ICONO }).show();
+  });
+  actualizador.on('update-not-available', () => {
+    if (avisarSiNada) new Notification({ title: 'Ergo', body: `Tienes la última versión (${app.getVersion()}).`, icon: ICONO }).show();
+  });
+  actualizador.on('error', (e) => avisarSiNada && new Notification({ title: 'Ergo', body: `No se han podido buscar actualizaciones: ${e.message}` }).show());
+  actualizador.checkForUpdates().catch(() => {});
+}
+
+// ---------- arranque ----------
+app.on('second-instance', mostrarVentana);
+app.whenReady().then(() => {
+  const oculto = process.argv.includes('--oculto');
+  // la primera vez, arranca con Windows
+  const marca = path.join(app.getPath('userData'), 'instalado');
+  if (!fs.existsSync(marca)) {
+    ponerInicio(true);
+    fs.writeFileSync(marca, new Date().toISOString());
+  }
+  crearBandeja();
+  crearVentana(!oculto);
+  crearRapida();
+  if (!globalShortcut.register(ATAJO, abrirRapida)) {
+    dialog.showErrorBox('Ergo', 'No se ha podido registrar Mayús + F2: otro programa lo está usando.');
+  }
+  // con sesión guardada, el agente y la bandeja se preparan aunque la ventana esté oculta
+  if (sesion.cargar()) {
+    claude.estado().then((s) => {
+      estadoClaude = s;
+      mcpOk = claude.mcpRegistrado(sesion.SERVIDOR, sesion.actual()?.token);
+      if (s.sesion) agente.arrancar().catch(() => {});
+    });
+  }
+  setInterval(() => clasificador.revisar(), 60_000);
+  setTimeout(() => clasificador.revisar(), 5_000);
+  buscarActualizaciones();
+  setInterval(() => buscarActualizaciones(), 6 * 3600_000);
+});
+app.on('window-all-closed', (e) => e.preventDefault());
+app.on('before-quit', () => {
+  saliendo = true;
+  agente.parar();
+});
+app.on('will-quit', () => globalShortcut.unregisterAll());

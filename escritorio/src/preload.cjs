@@ -1,0 +1,31 @@
+// Puente entre la web del organizador y la aplicación de escritorio. Solo se ofrece a la web del servidor.
+const { contextBridge, ipcRenderer } = require('electron');
+
+const origen = (process.argv.find((a) => a.startsWith('--organizador-origen=')) ?? '').split('=')[1];
+
+if (origen && location.origin === origen) {
+  contextBridge.exposeInMainWorld('organizador', {
+    esEscritorio: true,
+    estado: () => ipcRenderer.invoke('estado'),
+    sesionIniciada: () => ipcRenderer.invoke('sesion-iniciada'),
+    cerrarSesion: () => ipcRenderer.invoke('cerrar-sesion'),
+    colores: (c) => ipcRenderer.invoke('colores', c),
+    apuntarRapido: () => ipcRenderer.invoke('apuntar-rapido'),
+    chat: {
+      enviar: (texto) => ipcRenderer.invoke('chat-enviar', texto),
+      nueva: () => ipcRenderer.invoke('chat-nueva'),
+      modelo: (m) => ipcRenderer.invoke('chat-modelo', m),
+      historial: () => ipcRenderer.invoke('chat-historial'),
+      alEvento: (fn) => {
+        const oyente = (_e, ev) => fn(ev);
+        ipcRenderer.on('chat-evento', oyente);
+        return () => ipcRenderer.removeListener('chat-evento', oyente);
+      },
+    },
+    carpetas: {
+      elegir: (proyectoId, actual) => ipcRenderer.invoke('carpetas-elegir', proyectoId, actual),
+      quitar: (proyectoId) => ipcRenderer.invoke('carpetas-quitar', proyectoId),
+      lista: () => ipcRenderer.invoke('carpetas-lista'),
+    },
+  });
+}

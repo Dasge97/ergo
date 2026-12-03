@@ -1,0 +1,186 @@
+{
+  "tokens": {
+    "t-p1": {
+      "$type": "color",
+      "$value": "#c2521a",
+      "$description": "Proyecto 1 · pidefacil"
+    },
+    "t-p2": {
+      "$type": "color",
+      "$value": "#2e7d32",
+      "$description": "Proyecto 2 · organizador"
+    },
+    "t-p3": {
+      "$type": "color",
+      "$value": "#9a7b1c",
+      "$description": "Proyecto 3 · casa"
+    },
+    "t-p4": {
+      "$type": "color",
+      "$value": "#6b7280",
+      "$description": "Proyecto 4 · web antigua"
+    },
+    "t-p5": {
+      "$type": "color",
+      "$value": "#a23b72",
+      "$description": "Proyecto 5"
+    },
+    "t-p6": {
+      "$type": "color",
+      "$value": "#3b6ea5",
+      "$description": "Proyecto 6"
+    },
+    "t-p7": {
+      "$type": "color",
+      "$value": "#7a5c3e",
+      "$description": "Proyecto 7"
+    },
+    "t-p8": {
+      "$type": "color",
+      "$value": "#5b7f2a",
+      "$description": "Proyecto 8"
+    },
+    "t-ui": {
+      "$type": "string",
+      "$value": "Inter",
+      "$description": "Fuente de interfaz"
+    },
+    "t-mono": {
+      "$type": "string",
+      "$value": "IBM Plex Mono",
+      "$description": "Fuente de fechas y atajos"
+    },
+    "t-borde": {
+      "$type": "color",
+      "$value": "#d3d9df",
+      "$description": "Borde y separador"
+    },
+    "t-fondo": {
+      "$type": "color",
+      "$value": "#e8eef4",
+      "$description": "Fondo de ventana (Mica)"
+    },
+    "t-hecha": {
+      "$type": "color",
+      "$value": "#0f6b0f",
+      "$description": "Estado: hecha y conectado"
+    },
+    "t-hover": {
+      "$type": "color",
+      "$value": "#e6ebf1",
+      "$description": "Hover"
+    },
+    "t-panel": {
+      "$type": "color",
+      "$value": "#f7f8fa",
+      "$description": "Panel derecho"
+    },
+    "t-radio": {
+      "$type": "number",
+      "$value": 4,
+      "$description": "Radio base"
+    },
+    "t-texto": {
+      "$type": "color",
+      "$value": "#1b1b1b",
+      "$description": "Texto"
+    },
+    "t-acento": {
+      "$type": "color",
+      "$value": "#2b2b2b",
+      "$description": "Acento (gris oscuro)"
+    },
+    "t-agente": {
+      "$type": "color",
+      "$value": "#0f766e",
+      "$description": "Estado: propuesta del agente"
+    },
+    "t-fs-peq": {
+      "$type": "number",
+      "$value": 12,
+      "$description": "Tamaño pequeño"
+    },
+    "t-fs-mini": {
+      "$type": "number",
+      "$value": 11,
+      "$description": "Tamaño mínimo"
+    },
+    "color-text": {
+      "$type": "color",
+      "$value": "#17212b",
+      "$description": "Texto"
+    },
+    "t-atrasada": {
+      "$type": "color",
+      "$value": "#b3261e",
+      "$description": "Estado: atrasada y error"
+    },
+    "t-cabecera": {
+      "$type": "color",
+      "$value": "#eef1f5",
+      "$description": "Cabecera de columnas y grupos"
+    },
+    "t-fs-texto": {
+      "$type": "number",
+      "$value": 13,
+      "$description": "Tamaño de texto"
+    },
+    "t-fs-titulo": {
+      "$type": "number",
+      "$value": 20,
+      "$description": "Tamaño de título"
+    },
+    "t-texto-sec": {
+      "$type": "color",
+      "$value": "#4f565e",
+      "$description": "Texto secundario"
+    },
+    "t-fondo-tabs": {
+      "$type": "color",
+      "$value": "#dde5ee",
+      "$description": "Fondo de pestañas y burbujas"
+    },
+    "t-superficie": {
+      "$type": "color",
+      "$value": "#fbfbfc",
+      "$description": "Superficie central"
+    },
+    "color-primary": {
+      "$type": "color",
+      "$value": "#0f766e",
+      "$description": "Principal"
+    },
+    "color-surface": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Superficie"
+    },
+    "t-acento-hover": {
+      "$type": "color",
+      "$value": "#404040",
+      "$description": "Acento al pasar por encima"
+    },
+    "t-agente-suave": {
+      "$type": "color",
+      "$value": "#dcefec",
+      "$description": "Fondo de propuesta del agente"
+    },
+    "t-sobre-acento": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Texto sobre acento"
+    },
+    "t-radio-dialogo": {
+      "$type": "number",
+      "$value": 8,
+      "$description": "Radio de ventanas y menús"
+    },
+    "t-sobre-acento-sec": {
+      "$type": "color",
+      "$value": "#d3d9df",
+      "$description": "Texto secundario sobre acento"
+    }
+  },
+  "fonts": [],
+  "builtInFonts": []
+}
