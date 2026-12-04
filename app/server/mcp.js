@@ -2,7 +2,7 @@
 // Token `directo`: lo que se apunta se guarda al momento, marcado como "apuntado por un agente".
 // Token `propuesta` (el chat de la aplicación): lo que se apunta queda como propuesta pendiente de confirmar.
 import { ErrorOrg, hoy, diaSemana } from './modelo.js';
-import { PLANTILLAS, textoPlantillas } from './plantillas.js';
+import { textoDiagramas } from './diagramas.js';
 
 const P_APUNTE = {
   type: 'object',
@@ -191,25 +191,29 @@ const HERRAMIENTAS_LIENZO = [
     },
   },
   {
-    name: 'organizador_lienzo_plantillas',
-    description: 'Las plantillas para dibujar un proyecto entero en su tarjeta, con sus secciones y límites. Míralas antes de organizador_lienzo_representar.',
+    name: 'organizador_lienzo_diagramas',
+    description: 'Cómo se escriben los diagramas (Mermaid, con un vocabulario fijo) para dibujar un proyecto en su tarjeta. Míralo antes de organizador_lienzo_representar.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'organizador_lienzo_representar',
     description:
-      'Dibuja (o actualiza) un proyecto entero en su tarjeta con su plantilla: cada sección en su sitio fijo y con su aspecto fijo. ' +
-      'Úsala para «representa el proyecto X en el lienzo», en vez de añadir piezas sueltas. Si se vuelve a llamar, actualiza las mismas piezas sin duplicar. ' +
-      'Lo que no encaje en ninguna sección va en «notas». Lee antes la carpeta del proyecto si la hay. No copies tareas ni eventos: la tarjeta ya los enseña.',
+      'Dibuja (o actualiza) un proyecto entero en su tarjeta con diagramas: cómo se relacionan sus piezas (arquitectura), el camino de un caso de uso (flujo) y sus datos. ' +
+      'Cada diagrama se escribe en Mermaid (diagrama de flujo, vocabulario de organizador_lienzo_diagramas) y Ergo lo convierte en cajas y flechas colocadas solas, con un color fijo por tipo de pieza. ' +
+      'Úsala para «representa el proyecto X en el lienzo», en vez de añadir piezas sueltas. Si se vuelve a llamar, sustituye lo dibujado antes: manda siempre todo (organizador_lienzo_leer enseña lo último). ' +
+      'Lee antes la carpeta o el README del proyecto si lo hay. No copies tareas ni eventos: la tarjeta ya los enseña.',
     inputSchema: {
       type: 'object',
       properties: {
         proyecto: P_PROYECTO,
-        plantilla: { type: 'string', enum: Object.keys(PLANTILLAS), description: 'Obligatoria si el proyecto aún no tiene plantilla. Si ya tiene, se usa la suya' },
-        cambiar_plantilla: { type: 'boolean', description: 'Solo si el usuario quiere cambiar la plantilla que ya tiene el proyecto' },
-        contenido: { type: 'object', description: 'Una clave por sección de la plantilla (ver organizador_lienzo_plantillas). Textos cortos y claros' },
+        resumen: { type: 'string', description: 'Qué es el proyecto, en una o dos frases' },
+        arquitectura: { type: 'string', description: 'Obligatorio. Mermaid: las piezas del proyecto y cómo se comunican, agrupadas por dónde corren' },
+        flujo: { type: 'string', description: 'Opcional. Mermaid: el camino de un caso de uso principal, con cada paso en el texto de las flechas' },
+        datos: { type: 'string', description: 'Opcional. Mermaid: las entidades principales y cómo se relacionan' },
+        decisiones: { type: 'array', items: { type: 'string' }, description: 'Opcional. Decisiones de diseño importantes (frases cortas, como mucho 8)' },
+        notas: { type: 'array', items: { type: 'string' }, description: 'Opcional. Lo que no cabe en los diagramas (frases cortas, como mucho 8)' },
       },
-      required: ['proyecto', 'contenido'],
+      required: ['proyecto', 'arquitectura'],
     },
   },
   {
@@ -367,8 +371,8 @@ export function crearMcp(modelo, alCambiar) {
       case 'organizador_lienzo_leer':
         return modelo.lienzos.leerAgente(args);
 
-      case 'organizador_lienzo_plantillas':
-        return textoPlantillas();
+      case 'organizador_lienzo_diagramas':
+        return textoDiagramas();
 
       case 'organizador_lienzo_anadir':
       case 'organizador_lienzo_conectar':

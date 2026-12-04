@@ -23,6 +23,8 @@ const QUE_HACE: Record<string, string> = {
   organizador_lienzo_borrar: 'Preparando el borrado en el lienzo',
   organizador_lienzo_tarjeta: 'Preparando la tarjeta',
   organizador_lienzo_crear: 'Preparando el lienzo nuevo',
+  organizador_lienzo_diagramas: 'Mirando cómo se dibujan los diagramas',
+  organizador_lienzo_representar: 'Preparando los diagramas del proyecto',
   Read: 'Leyendo un fichero',
   Glob: 'Buscando ficheros',
   Grep: 'Buscando en los ficheros',

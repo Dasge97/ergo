@@ -221,10 +221,16 @@
 .version span { display: block; font-size: var(--t-fs-peq); color: var(--t-texto-sec); }
 
 /* lista de novedades en el panel derecho */
-.novedades-lienzo .nov { padding: 8px 0; border-bottom: 1px solid var(--t-borde); display: flex; flex-direction: column; gap: 6px; }
-.novedades-lienzo .nov .r { color: var(--t-texto); overflow-wrap: anywhere; }
-.novedades-lienzo .nov .c { color: var(--t-texto-sec); font-size: var(--t-fs-peq); }
-.novedades-lienzo .nov .b { display: flex; gap: 6px; flex-wrap: wrap; }
+.novedades-lienzo .cabecera-panel { position: sticky; top: 0; z-index: 1; }
+.novedades-lienzo .cuenta { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--t-agente); color: #fff; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.novedades-lienzo .nov { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 12px; border-bottom: 1px solid var(--t-borde); cursor: default; }
+.novedades-lienzo .nov:hover { background: var(--t-hover); }
+.novedades-lienzo .nov .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.novedades-lienzo .nov .r { color: var(--t-texto); font-size: var(--t-fs-peq); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.novedades-lienzo .nov .c { color: var(--t-texto-sec); font-size: 11px; }
+.novedades-lienzo .nov .b { display: flex; flex: none; }
+.novedades-lienzo .nov .b .btn.cuadro { width: 24px; height: 24px; }
+.novedades-lienzo .nov .b .btn.cuadro:last-child:hover { color: var(--t-atrasada); }
 
 /* sin lienzos todavía */
 .lz-vacio { flex: 1; display: grid; place-items: center; background: var(--t-superficie); }

@@ -244,7 +244,7 @@ test('lienzos: tarjetas con sus tareas y lo que hizo el agente marcado', async (
   await p.waitForSelector('.el.tarjeta .tj-resumen >> text=Revisar pagos de noviembre');
   await p.waitForSelector('.el.tarjeta .tj-proximo >> text=Demo del organizador');
   await p.waitForSelector('.el.novedad >> text=Probar el MCP de los lienzos');
-  await p.click('.novedades-lienzo >> text=Vale');
+  await p.click('.novedades-lienzo .nov [aria-label=Revisado]');
   await esperar(async () => !(await p.$('.el.novedad')));
 });
 

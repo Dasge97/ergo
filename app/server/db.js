@@ -195,8 +195,10 @@ export function abrirBase(ruta) {
   // Versión 2: notas dentro de cada tarea (panel de detalle)
   const columnas = db.prepare('PRAGMA table_info(tareas)').all().map((c) => c.name);
   if (!columnas.includes('notas')) db.exec("ALTER TABLE tareas ADD COLUMN notas TEXT NOT NULL DEFAULT ''");
-  // Versión 3: plantilla con la que se dibuja cada proyecto en su tarjeta del lienzo (plantillas.js)
+  // Versión 3: plantilla de proyecto (ya sin uso: la sustituyeron los diagramas de la versión 4)
   const deProyectos = db.prepare('PRAGMA table_info(proyectos)').all().map((c) => c.name);
   if (!deProyectos.includes('plantilla')) db.exec("ALTER TABLE proyectos ADD COLUMN plantilla TEXT NOT NULL DEFAULT ''");
+  // Versión 4: lo último que se dibujó de cada proyecto con diagramas (resumen, Mermaid de cada diagrama, decisiones, notas)
+  if (!deProyectos.includes('diagramas')) db.exec("ALTER TABLE proyectos ADD COLUMN diagramas TEXT NOT NULL DEFAULT ''");
   return db;
 }

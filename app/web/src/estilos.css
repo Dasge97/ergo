@@ -246,7 +246,7 @@ select.campo:focus { padding: 0 3px 0 7px; }
 
 /* ---------- panel derecho ---------- */
 .panel-derecho { background: var(--t-panel); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.panel-arriba { flex: none; overflow-y: auto; max-height: 58%; }
+.panel-arriba { flex: none; overflow-y: auto; max-height: 58%; border-bottom: 1px solid var(--t-borde); }
 .panel-arriba.relleno { flex: 1; max-height: none; }
 .cabecera-panel { height: 32px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--t-cabecera); font-weight: 600; }
 .cabecera-panel .derecha { margin-left: auto; font-weight: 400; }

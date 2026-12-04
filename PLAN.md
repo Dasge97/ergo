@@ -334,6 +334,20 @@ Para que el agente no dibuje cada proyecto a su manera. Definidas en `app/server
 | Actualizar | Cada pieza guarda su clave (`plantilla:…`). Al repetir, se cambia en su sitio, lo que sobra se borra y lo puesto a mano no se toca (si quedaría debajo, baja por debajo de la plantilla) |
 | Sin tareas | Tareas y eventos no se copian: la tarjeta ya los enseña |
 
+## Diagramas de proyecto en el lienzo (4-12-2026, versión 1.8.0)
+
+Sustituye a las plantillas de la 1.7.0: al usuario le parecieron demasiado simples. Quería ver cómo se relacionan
+las piezas de un proyecto, más parecido a un diagrama de Mermaid. Código en `app/server/diagramas.js`.
+
+| Tema | Decisión |
+|---|---|
+| Formato | El agente escribe cada diagrama en Mermaid, solo diagramas de flujo con un vocabulario fijo: `[ ]` componente, `[( )]` datos, `([ ])` persona, `{{ }}` servicio externo, `[/ /]` cola o proceso, `subgraph` de un nivel y las flechas `-->`, `---`, `-.->` y `==>` con texto. Colores, clases y estilos se rechazan |
+| Diagramas | `arquitectura` (obligatorio), `flujo` y `datos` (opcionales). Además `resumen`, `decisiones` y `notas` |
+| Dibujo | Ergo convierte el Mermaid en cajas y flechas del lienzo, editables. Coloca las piezas por capas siguiendo las flechas; cada grupo es una caja. Color fijo por tipo de pieza y una leyenda arriba |
+| Límites | 30 piezas, 45 flechas y 8 grupos por diagrama. Si algo no vale, el error dice la línea y qué arreglar |
+| Actualizar | Igual que las plantillas: cada pieza guarda su clave, se cambia en su sitio y lo puesto a mano no se toca. Lo último que se mandó se guarda en `proyectos.diagramas` y `organizador_lienzo_leer` lo enseña para poder cambiarlo |
+| Herramientas | `organizador_lienzo_diagramas` (cómo se escriben) y `organizador_lienzo_representar`. `plantillas.js` y `organizador_lienzo_plantillas` desaparecen; la columna `proyectos.plantilla` queda sin uso |
+
 ## Puntos abiertos
 
 1. **Mayús + F2** deja de funcionar en otros programas mientras la aplicación esté abierta. En

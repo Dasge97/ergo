@@ -1,7 +1,7 @@
 // Lógica del organizador: proyectos, tareas, eventos, notas, bandeja, propuestas, tipos, dispositivos.
 import crypto from 'node:crypto';
 import { hashToken, nuevoToken } from './auth.js';
-import { REGLAS_INICIALES, REGLAS_V1, REGLAS_V2, TIPOS_FIJOS } from './reglas.js';
+import { REGLAS_INICIALES, REGLAS_V1, REGLAS_V2, REGLAS_V3, TIPOS_FIJOS } from './reglas.js';
 
 export class ErrorOrg extends Error {
   constructor(estado, mensaje) {
@@ -89,7 +89,7 @@ export class Modelo {
     for (const t of TIPOS_FIJOS) ins.run(nuevoId('tipo'), t.nombre, t.base, t.ejemplo, t.descripcion, ahora());
     const reglas = this.ajuste('reglas');
     // las reglas sin tocar de la primera versión pasan a las de ahora (con los lienzos)
-    if (reglas === null || reglas === REGLAS_V1 || reglas === REGLAS_V2) this.ponerAjuste('reglas', REGLAS_INICIALES);
+    if (reglas === null || reglas === REGLAS_V1 || reglas === REGLAS_V2 || reglas === REGLAS_V3) this.ponerAjuste('reglas', REGLAS_INICIALES);
   }
 
   // ---------- ajustes ----------

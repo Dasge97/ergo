@@ -19,7 +19,7 @@
 // lienzo (nombre o aspecto) y recargar.
 import { ErrorOrg, nuevoId, ahora, hoy } from './modelo.js';
 import { mezclarEstilo } from './estilo.js';
-import { PLANTILLAS, ESTADOS_PARTE } from './plantillas.js';
+import { DIAGRAMAS, TIPOS_PIEZA, ErrorDiagrama, leerMermaid, maquetar } from './diagramas.js';
 
 export const TIPOS = ['titulo', 'texto', 'lista', 'imagen', 'conjunto', 'punto'];
 export const CABECERA = 44; // alto de la cabecera de una caja
@@ -42,9 +42,9 @@ const corto = (s, n = 40) => {
 
 export const cabeceraDe = (e) => (e?.proyecto ? CABECERA_PROYECTO : CABECERA);
 
-const CLAVE_OK = /^plantilla:[a-z0-9_:.-]{1,100}$/;
+const CLAVE_OK = /^plantilla:[A-Za-z0-9_:.-]{1,100}$/;
 export function limpiarDatos(tipo, d = {}) {
-  // `clave`: pieza dibujada por una plantilla (representar la actualiza por esta clave)
+  // `clave`: pieza dibujada por representar (que la actualiza por esta clave)
   const enlace = {
     ...(typeof d.enlace === 'string' && ENLACE_OK.test(d.enlace.trim()) ? { enlace: d.enlace.trim() } : {}),
     ...(typeof d.clave === 'string' && CLAVE_OK.test(d.clave) ? { clave: d.clave } : {}),
@@ -1048,8 +1048,16 @@ export class Lienzos {
     out.push(`Lienzo «${amb.lienzo.nombre}» [${amb.lid}]`);
     if (amb.tipo === 'proyecto') {
       const r = this.resumenTarjetas(amb.lid)[amb.proyecto.id];
-      const pl = amb.proyecto.plantilla ? ` · plantilla ${amb.proyecto.plantilla}` : ' · sin plantilla';
-      out.push(`Proyecto «${amb.proyecto.nombre}» (tarjeta [${tarjetaBase.id}])${pl} · ${r.pendientes} tareas abiertas (míralas con organizador_ver)`);
+      out.push(`Proyecto «${amb.proyecto.nombre}» (tarjeta [${tarjetaBase.id}]) · ${r.pendientes} tareas abiertas (míralas con organizador_ver)`);
+      const dg = !base || base === tarjetaBase ? this.diagramasDe(amb.proyecto.id) : null;
+      if (dg) {
+        out.push('Dibujado con organizador_lienzo_representar. Para cambiar algo, vuelve a mandarlo todo (lo que no mandes se quita). Lo último que se mandó:');
+        if (dg.resumen) out.push(`resumen: ${dg.resumen}`);
+        for (const x of DIAGRAMAS) if (dg[x.clave]) out.push(`${x.clave}:`, ...dg[x.clave].split('\n').map((l) => `  ${l}`));
+        if (dg.decisiones?.length) out.push('decisiones:', ...dg.decisiones.map((t) => `  - ${t}`));
+        if (dg.notas?.length) out.push('notas:', ...dg.notas.map((t) => `  - ${t}`));
+        out.push('Piezas de la tarjeta:');
+      }
     }
     if (base && base !== tarjetaBase) out.push(`Caja «${m.ruta(base, tarjetaBase)}» [${base.id}]`);
     if (base) incluidos.add(base.id);
@@ -1151,86 +1159,64 @@ export class Lienzos {
         return { ruta: en(amb.tarjeta ? m.porId.get(amb.tarjeta.id) : null), resumen: `Borrar ${[...partes, ...(fl ? [`${fl} ${fl === 1 ? 'flecha' : 'flechas'}`] : [])].join(', ')}` };
       }
       case 'representar': {
-        const pl = PLANTILLAS[String(a.plantilla || amb.proyecto?.plantilla || '').toLowerCase()];
-        const c = a.contenido ?? {};
-        const con = pl ? pl.secciones.filter((s) => (Array.isArray(c[s.clave]) ? c[s.clave].length : c[s.clave])).map((s) => s.titulo) : [];
-        return { ruta: en(amb.tarjeta ? m.porId.get(amb.tarjeta.id) : null), resumen: `Dibujar el proyecto con la plantilla «${pl?.nombre ?? a.plantilla}»: ${con.join(', ') || 'sin secciones'}` };
+        const con = DIAGRAMAS.filter((x) => String(a[x.clave] ?? '').trim()).map((x) => x.titulo.toLowerCase());
+        return { ruta: en(amb.tarjeta ? m.porId.get(amb.tarjeta.id) : null), resumen: `Dibujar el proyecto con diagramas: ${con.join(', ') || 'ninguno'}` };
       }
     }
     return { ruta: amb.lienzo.nombre, resumen: herramienta };
   }
 
-  // ---------- plantillas: dibujar un proyecto entero en su tarjeta ----------
-  // Comprueba el contenido contra la plantilla. Devuelve el contenido limpio o lanza un error que dice qué arreglar.
-  validarPlantilla(clavePlantilla, contenido) {
-    const pl = PLANTILLAS[clavePlantilla];
-    if (!pl) throw mal(`no hay ninguna plantilla «${clavePlantilla}». Hay: ${Object.keys(PLANTILLAS).join(', ')}`);
-    if (!contenido || typeof contenido !== 'object' || Array.isArray(contenido)) throw mal('falta el contenido');
-    const secciones = new Map(pl.secciones.map((s) => [s.clave, s]));
-    const sobran = Object.keys(contenido).filter((k) => !secciones.has(k));
-    if (sobran.length) throw mal(`la plantilla «${clavePlantilla}» no tiene ${sobran.map((k) => `«${k}»`).join(', ')}. Sus secciones: ${[...secciones.keys()].join(', ')}`);
+  // ---------- diagramas: dibujar un proyecto entero en su tarjeta ----------
+  // Comprueba lo que manda el agente. Devuelve { resumen, diagramas: [{ clave, titulo, fuente, g }], decisiones, notas }
+  // o lanza un error que dice qué arreglar.
+  validarDiagramas(a = {}) {
     const texto = (v, max, que) => {
       const t = String(v ?? '').replace(/\s+/g, ' ').trim();
       if (t.length > max) throw mal(`${que}: como mucho ${max} caracteres (tiene ${t.length}). Resúmelo`);
       return t;
     };
-    const lista = (v, s) => {
-      if (!Array.isArray(v)) throw mal(`«${s.clave}» tiene que ser una lista`);
-      if (v.length > s.max) throw mal(`«${s.clave}»: como mucho ${s.max} elementos (tiene ${v.length}). Quédate con lo más importante`);
-      return v;
+    const lista = (v, max, que) => {
+      if (v === undefined || v === null || v === '') return [];
+      if (!Array.isArray(v)) throw mal(`«${que}» tiene que ser una lista`);
+      if (v.length > max) throw mal(`«${que}»: como mucho ${max} (tiene ${v.length}). Quédate con lo más importante`);
+      return v.map((x, i) => texto(x, 200, `«${que}» ${i + 1}`)).filter(Boolean);
     };
-    const out = {};
-    for (const [k, v] of Object.entries(contenido)) {
-      const s = secciones.get(k);
-      if (v === null || v === undefined || (Array.isArray(v) && !v.length) || v === '') continue;
-      if (s.tipo === 'texto') out[k] = texto(v, s.max, `«${k}»`);
-      else if (s.tipo === 'lista') out[k] = lista(v, s).map((x, i) => texto(x, 160, `«${k}» ${i + 1}`)).filter(Boolean);
-      else if (s.tipo === 'enlaces') {
-        out[k] = lista(v, s).map((x, i) => {
-          const url = String(x?.url ?? '').trim();
-          if (!/^https?:\/\/\S{3,500}$/.test(url)) throw mal(`«${k}» ${i + 1}: la url tiene que empezar por https://`);
-          return { texto: texto(x?.texto || url, 80, `«${k}» ${i + 1}`), url };
-        });
-      } else if (s.tipo === 'partes') {
-        const claves = new Set();
-        out[k] = lista(v, s).map((x, i) => {
-          const clave = String(x?.clave ?? '').trim().toLowerCase();
-          if (!/^[a-z0-9_-]{1,30}$/.test(clave)) throw mal(`«${k}» ${i + 1}: falta una clave corta (letras, números, - o _)`);
-          if (claves.has(clave)) throw mal(`«${k}»: la clave «${clave}» está repetida`);
-          claves.add(clave);
-          const nombre = texto(x?.nombre, 60, `«${k}» ${clave}: nombre`);
-          if (!nombre) throw mal(`«${k}» ${clave}: falta el nombre`);
-          const estado = String(x?.estado ?? '').trim().toLowerCase();
-          if (estado && !ESTADOS_PARTE.includes(estado)) throw mal(`«${k}» ${clave}: el estado es uno de ${ESTADOS_PARTE.join(', ')}`);
-          return { clave, nombre, que_hace: texto(x?.que_hace, 160, `«${k}» ${clave}: que_hace`), estado };
-        });
-      } else if (s.tipo === 'relaciones') out[k] = lista(v, s);
-    }
-    // las relaciones van entre partes que existen
-    const rel = pl.secciones.find((s) => s.tipo === 'relaciones');
-    if (rel && out[rel.clave]) {
-      const partes = new Set((out.partes ?? []).map((p) => p.clave));
-      out[rel.clave] = out[rel.clave].map((r, i) => {
-        const desde = String(r?.desde ?? '').trim().toLowerCase();
-        const hasta = String(r?.hasta ?? '').trim().toLowerCase();
-        if (!partes.has(desde) || !partes.has(hasta)) throw mal(`«${rel.clave}» ${i + 1}: «${desde}» y «${hasta}» tienen que ser claves de «partes»`);
-        if (desde === hasta) throw mal(`«${rel.clave}» ${i + 1}: una parte no se relaciona consigo misma`);
-        return { desde, hasta, texto: texto(r?.texto, 40, `«${rel.clave}» ${i + 1}: texto`) };
-      });
+    const out = { resumen: texto(a.resumen, 400, '«resumen»'), diagramas: [], decisiones: lista(a.decisiones, 8, 'decisiones'), notas: lista(a.notas, 8, 'notas') };
+    if (!String(a.arquitectura ?? '').trim()) throw mal('falta «arquitectura»: el diagrama de las piezas del proyecto, en Mermaid (mira organizador_lienzo_diagramas)');
+    for (const d of DIAGRAMAS) {
+      const fuente = String(a[d.clave] ?? '').trim();
+      if (!fuente) continue;
+      if (fuente.length > 6000) throw mal(`el diagrama «${d.clave}» es demasiado largo: quita detalle`);
+      try {
+        out.diagramas.push({ ...d, fuente, g: leerMermaid(fuente) });
+      } catch (e) {
+        if (e instanceof ErrorDiagrama) throw mal(`diagrama «${d.clave}», ${e.message}`);
+        throw e;
+      }
     }
     return out;
   }
 
-  // Dibuja (o actualiza) las secciones de la plantilla en la tarjeta del proyecto. Las piezas se reconocen por su
-  // clave: lo que ya estaba se cambia en su sitio, lo que sobra se borra y lo que pusiste a mano no se toca.
-  representar(pid, clavePlantilla, contenido, eventos) {
+  // Lo último que se dibujó de un proyecto (para que el agente lo lea y lo cambie), o null
+  diagramasDe(pid) {
+    const f = this.db.prepare('SELECT diagramas FROM proyectos WHERE id = ?').get(pid);
+    try {
+      return f?.diagramas ? JSON.parse(f.diagramas) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Dibuja (o actualiza) el proyecto en su tarjeta: resumen, leyenda, un diagrama por sección y, al final, decisiones y
+  // notas. Las piezas se reconocen por su clave: lo que ya estaba se cambia en su sitio, lo que sobra se borra y lo que
+  // pusiste a mano no se toca.
+  representar(pid, d, eventos) {
     const p = this.modelo.proyecto(pid);
     const tarjeta = this.tarjetaDeProyecto(pid);
     if (!tarjeta) throw noHay(`el proyecto «${p.nombre}» no tiene tarjeta en ningún lienzo`);
     const lid = tarjeta.lienzo;
-    const pl = PLANTILLAS[clavePlantilla];
-    const datosOk = this.validarPlantilla(clavePlantilla, contenido);
-    this.db.prepare('UPDATE proyectos SET plantilla = ? WHERE id = ?').run(clavePlantilla, pid);
+    const guardado = { resumen: d.resumen, ...Object.fromEntries(d.diagramas.map((x) => [x.clave, x.fuente])), decisiones: d.decisiones, notas: d.notas };
+    this.db.prepare('UPDATE proyectos SET diagramas = ? WHERE id = ?').run(JSON.stringify(guardado), pid);
 
     // medidas aproximadas, algo holgadas, para que nada se monte al pintarse de verdad
     const CH = 7.6;
@@ -1239,100 +1225,107 @@ export class Lienzos {
     const altoLista = (items, w) => items.reduce((n, i) => n + lineas(i, Math.max(8, Math.floor((w - 56) / CH))), 0) * LH + items.length * 2 + 30;
     const COL = 440;
     const HUECO = 24;
-    const ANCHO = COL * 2 + HUECO; // secciones a todo el ancho de la tarjeta
-    const DENTRO = CABECERA + 12; // primera fila dentro de una sección
+    const ANCHO = COL * 2 + HUECO;
+    const DENTRO = CABECERA + 12; // primera fila dentro de una caja
     const SIN_ESTILO = { fondo: null, borde: null, grosor: null, linea: null, color: null, letra: null, tamano: null, alinear: null };
-    const COLOR_ESTADO = { hecho: 'verde', 'en marcha': 'azul', pendiente: 'amarillo', parado: 'gris' };
 
-    // piezas de plantilla que ya hay en la tarjeta, por clave
+    // piezas dibujadas que ya hay en la tarjeta, por clave
     let m = this.mapa(lid);
     const card = m.porId.get(tarjeta.id);
     const existentes = new Map();
     for (const e of m.descendientes(card)) if (e.datos.clave) existentes.set(e.datos.clave, e);
     const vistas = new Map(); // clave → id
-    const poner = (clave, d) => {
+    const poner = (clave, x) => {
       const viejo = existentes.get(clave);
-      const datos = { ...d.datos, clave, ...(d.tipo !== 'conjunto' && d.tipo !== 'punto' ? { enlace: d.datos.enlace ?? '' } : {}) };
-      if (viejo && viejo.tipo === d.tipo) {
-        this.actualizarElemento(lid, viejo.id, { padre: d.padre, x: d.x, y: d.y, w: d.w, h: d.h, datos, estilo: { ...SIN_ESTILO, ...(d.estilo ?? {}) } }, eventos);
+      const datos = { ...x.datos, clave, ...(x.tipo !== 'conjunto' && x.tipo !== 'punto' ? { enlace: x.datos.enlace ?? '' } : {}) };
+      if (viejo && viejo.tipo === x.tipo) {
+        this.actualizarElemento(lid, viejo.id, { padre: x.padre, x: x.x, y: x.y, w: x.w, h: x.h, datos, estilo: { ...SIN_ESTILO, ...(x.estilo ?? {}) } }, eventos);
         vistas.set(clave, viejo.id);
         return viejo.id;
       }
       if (viejo) this.borrar(lid, [viejo.id], [], eventos);
-      const nuevo = this.crearElemento(lid, { tipo: d.tipo, padre: d.padre, x: d.x, y: d.y, w: d.w, h: d.h, datos, estilo: d.estilo }, eventos);
+      const nuevo = this.crearElemento(lid, { tipo: x.tipo, padre: x.padre, x: x.x, y: x.y, w: x.w, h: x.h, datos, estilo: x.estilo }, eventos);
       vistas.set(clave, nuevo.id);
       return nuevo.id;
     };
 
-    // colocación: lo de una sola pieza larga y las partes, a todo el ancho; el resto en dos columnas
-    const y0 = CABECERA_PROYECTO + 12;
-    const col = [y0, y0];
-    let fondo = y0;
-    for (const s of pl.secciones) {
-      const v = datosOk[s.clave];
-      if (!v || s.tipo === 'relaciones') continue;
-      const ancho = s.tipo === 'texto' || s.tipo === 'partes' ? ANCHO : COL;
-      const dentro = ancho - 2 * MARGEN;
-      let piezas = [];
-      if (s.tipo === 'texto') piezas = [{ clave: `plantilla:${s.clave}:texto`, tipo: 'texto', x: MARGEN, y: DENTRO, w: dentro, h: altoTexto(v, dentro), datos: { texto: v } }];
-      else if (s.tipo === 'lista') piezas = [{ clave: `plantilla:${s.clave}:lista`, tipo: 'lista', x: MARGEN, y: DENTRO, w: dentro, h: altoLista(v, dentro), datos: { items: v } }];
-      else if (s.tipo === 'enlaces') {
-        let y = DENTRO;
-        piezas = v.map((l, i) => {
-          const h = altoTexto(l.texto, dentro);
-          const pz = { clave: `plantilla:${s.clave}:${i}`, tipo: 'texto', x: MARGEN, y, w: dentro, h, datos: { texto: l.texto, enlace: l.url } };
-          y += h + 8;
-          return pz;
+    let y = CABECERA_PROYECTO + 12;
+    let ancho = ANCHO;
+    // resumen, como texto suelto
+    if (d.resumen) {
+      const h = altoTexto(d.resumen, ANCHO);
+      poner('plantilla:resumen', { tipo: 'texto', padre: card.id, x: MARGEN, y, w: ANCHO, h, datos: { texto: d.resumen }, estilo: { fondo: 'ninguno', borde: 'ninguno' } });
+      y += h + 8;
+    }
+    // leyenda: una muestra de cada tipo de pieza
+    const tipos = Object.entries(TIPOS_PIEZA);
+    const anchoMuestra = Math.floor((ANCHO - (tipos.length - 1) * 12) / tipos.length);
+    tipos.forEach(([k, t], i) => {
+      poner(`plantilla:leyenda:${k}`, { tipo: 'texto', padre: card.id, x: MARGEN + i * (anchoMuestra + 12), y, w: anchoMuestra, h: 40, datos: { texto: t.nombre }, estilo: { ...t.estilo, grosor: 1, tamano: 'p', alinear: 'centro' } });
+    });
+    y += 40 + 16;
+
+    // cada diagrama en su caja, a todo el ancho (o más, si no cabe)
+    for (const dg of d.diagramas) {
+      const lay = maquetar(dg.g);
+      const w = Math.max(ANCHO, lay.ancho + 2 * MARGEN);
+      ancho = Math.max(ancho, w);
+      const ox = Math.round((w - lay.ancho) / 2);
+      const oy = DENTRO;
+      const h = oy + lay.alto + MARGEN;
+      const sec = poner(`plantilla:${dg.clave}`, { tipo: 'conjunto', padre: card.id, x: MARGEN, y, w, h, datos: { nombre: dg.titulo } });
+      const grupos = new Map();
+      for (const gr of dg.g.grupos) {
+        const r = lay.grupos.get(gr.id);
+        if (!r) continue;
+        grupos.set(gr.id, { id: poner(`plantilla:${dg.clave}:g:${gr.id}`, { tipo: 'conjunto', padre: sec, x: ox + r.x, y: oy + r.y, w: r.w, h: r.h, datos: { nombre: gr.titulo } }), r });
+      }
+      for (const n of dg.g.nodos) {
+        const r = lay.nodos.get(n.id);
+        const gr = n.grupo ? grupos.get(n.grupo) : null;
+        poner(`plantilla:${dg.clave}:n:${n.id}`, {
+          tipo: 'texto',
+          padre: gr ? gr.id : sec,
+          x: gr ? r.x - gr.r.x : ox + r.x,
+          y: gr ? r.y - gr.r.y : oy + r.y,
+          w: r.w,
+          h: r.h,
+          datos: { texto: n.texto },
+          estilo: { ...TIPOS_PIEZA[n.tipo].estilo, alinear: 'centro' },
         });
-      } else if (s.tipo === 'partes') {
-        const POR_FILA = 3;
-        const w = Math.floor((dentro - (POR_FILA - 1) * 12) / POR_FILA);
-        let y = DENTRO;
-        for (let i = 0; i < v.length; i += POR_FILA) {
-          const fila = v.slice(i, i + POR_FILA).map((pt) => {
-            const t = [pt.nombre, pt.que_hace, pt.estado ? `● ${pt.estado}` : ''].filter(Boolean).join('\n');
-            return { pt, t, h: altoTexto(t, w) };
-          });
-          const alto = Math.max(...fila.map((f) => f.h));
-          fila.forEach((f, j) => piezas.push({
-            clave: `plantilla:partes:${f.pt.clave}`, tipo: 'texto', x: MARGEN + j * (w + 12), y, w, h: alto, datos: { texto: f.t },
-            estilo: f.pt.estado ? { borde: COLOR_ESTADO[f.pt.estado], grosor: 2 } : undefined,
-          }));
-          y += alto + 12;
-        }
       }
-      const altoCaja = Math.max(...piezas.map((pz) => pz.y + pz.h)) + MARGEN;
-      let x;
-      let y;
-      if (ancho === ANCHO) {
-        y = Math.max(...col);
-        x = MARGEN;
-        col[0] = col[1] = y + altoCaja + 16;
-      } else {
-        const c = col[0] <= col[1] ? 0 : 1;
-        x = MARGEN + c * (COL + HUECO);
-        y = col[c];
-        col[c] = y + altoCaja + 16;
-      }
-      fondo = Math.max(fondo, y + altoCaja);
-      const caja = poner(`plantilla:${s.clave}`, { tipo: 'conjunto', padre: card.id, x, y, w: ancho, h: altoCaja, datos: { nombre: s.titulo } });
-      for (const pz of piezas) poner(pz.clave, { ...pz, padre: caja });
+      y += h + 16;
     }
 
-    // lo que ya no está en la plantilla se borra (con lo que tenga dentro)
+    // decisiones y notas, en dos columnas
+    let fondo = y - 16;
+    [['decisiones', 'Decisiones', d.decisiones], ['notas', 'Notas', d.notas]]
+      .filter(([, , items]) => items.length)
+      .forEach(([clave, titulo, items], i) => {
+        const dentro = COL - 2 * MARGEN;
+        const hl = altoLista(items, dentro);
+        const hc = DENTRO + hl + MARGEN;
+        const caja = poner(`plantilla:${clave}`, { tipo: 'conjunto', padre: card.id, x: MARGEN + i * (COL + HUECO), y, w: COL, h: hc, datos: { nombre: titulo } });
+        poner(`plantilla:${clave}:lista`, { tipo: 'lista', padre: caja, x: MARGEN, y: DENTRO, w: dentro, h: hl, datos: { items } });
+        fondo = Math.max(fondo, y + hc);
+      });
+
+    // lo que ya no está se borra (con lo que tenga dentro)
     const sobran = [...existentes.entries()].filter(([k]) => !vistas.has(k)).map(([, e]) => e.id);
     if (sobran.length) this.borrar(lid, sobran, [], eventos);
 
-    // relaciones: se rehacen las flechas entre partes de la plantilla
+    // flechas: se rehacen las que van entre piezas dibujadas
     const piezasIds = new Set(vistas.values());
     const viejas = this.conexiones(lid).filter((c) => piezasIds.has(c.desde) && piezasIds.has(c.hasta)).map((c) => c.id);
     if (viejas.length) this.borrar(lid, [], viejas, eventos);
-    const rel = pl.secciones.find((s) => s.tipo === 'relaciones');
-    for (const r of (rel && datosOk[rel.clave]) || []) {
-      this.crearConexion(lid, { desde: vistas.get(`plantilla:partes:${r.desde}`), hasta: vistas.get(`plantilla:partes:${r.hasta}`), texto: r.texto, estilo: { forma: 'curva' } }, eventos);
+    for (const dg of d.diagramas) {
+      for (const f of dg.g.flechas) {
+        const estilo = { forma: 'curva', puntas: f.punta ? 'fin' : 'ninguna', ...(f.discontinua ? { linea: 'discontinua' } : {}), ...(f.gruesa ? { grosor: 3 } : {}) };
+        this.crearConexion(lid, { desde: vistas.get(`plantilla:${dg.clave}:n:${f.desde}`), hasta: vistas.get(`plantilla:${dg.clave}:n:${f.hasta}`), texto: f.texto, estilo }, eventos);
+      }
     }
 
-    // lo puesto a mano en la tarjeta que quedaría debajo de la plantilla baja, junto, hasta después de ella
+    // lo puesto a mano en la tarjeta que quedaría debajo de lo dibujado baja, junto, hasta después
     m = this.mapa(lid);
     const aMano = m.hijos(card.id).filter((h) => !h.datos.clave);
     const tapados = aMano.filter((h) => h.y < fondo + 16);
@@ -1346,7 +1339,7 @@ export class Lienzos {
     const cardAhora = m.porId.get(tarjeta.id);
     let abajo = fondo;
     for (const h of m.hijos(card.id)) if (!h.datos.clave) abajo = Math.max(abajo, h.y + h.h);
-    const anchoCard = Math.max(ANCHO + 2 * MARGEN, ...m.hijos(card.id).map((h) => h.x + h.w + MARGEN));
+    const anchoCard = Math.max(ancho + 2 * MARGEN, ...m.hijos(card.id).map((h) => h.x + h.w + MARGEN));
     this.actualizarElemento(lid, card.id, { w: anchoCard, h: abajo + MARGEN }, eventos);
 
     // lo que hay a la derecha en el lienzo y ahora quedaría debajo de la tarjeta, se aparta
@@ -1360,7 +1353,7 @@ export class Lienzos {
       }
     }
     this.tocar(lid);
-    return { lienzo: lid, tarjeta: card.id, plantilla: clavePlantilla, piezas: vistas.size };
+    return { lienzo: lid, tarjeta: card.id, diagramas: d.diagramas.map((x) => x.clave), piezas: vistas.size };
   }
 
   // Ejecuta una herramienta de un agente. meta.origen: 'agente' (sesión de fuera: queda como novedad) o 'chat' (confirmado).
@@ -1482,17 +1475,11 @@ export class Lienzos {
         break;
       }
       case 'representar': {
-        if (amb.tipo !== 'proyecto') throw mal('para dibujar un proyecto con su plantilla di el `proyecto`');
+        if (amb.tipo !== 'proyecto') throw mal('para dibujar un proyecto di el `proyecto`');
         const p = amb.proyecto;
-        const actual = p.plantilla || '';
-        const pl = String(a.plantilla ?? '').trim().toLowerCase() || actual;
-        if (!pl) throw mal(`el proyecto «${p.nombre}» aún no tiene plantilla. Elige una (${Object.keys(PLANTILLAS).join(', ')}) y pásala en «plantilla»; si no está claro, pregunta al usuario`);
-        if (actual && pl !== actual && !a.cambiar_plantilla) {
-          throw mal(`«${p.nombre}» usa la plantilla «${actual}». Para cambiarla pasa también cambiar_plantilla: true, y pregúntalo antes al usuario`);
-        }
-        const contenido = this.validarPlantilla(pl, a.contenido);
-        hacer = (eventos) => this.representar(p.id, pl, contenido, eventos);
-        texto = (r) => `Hecho: «${p.nombre}» dibujado con la plantilla «${PLANTILLAS[pl].nombre}» (${r.piezas} piezas) en el lienzo «${amb.lienzo.nombre}».`;
+        const d = this.validarDiagramas(a);
+        hacer = (eventos) => this.representar(p.id, d, eventos);
+        texto = (r) => `Hecho: «${p.nombre}» dibujado con ${r.diagramas.length === 1 ? 'un diagrama' : `${r.diagramas.length} diagramas`} (${r.diagramas.join(', ')}) en el lienzo «${amb.lienzo.nombre}».`;
         break;
       }
     }

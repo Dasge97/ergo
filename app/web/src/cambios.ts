@@ -13,6 +13,16 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '1.8.0',
+    fecha: '2026-12-04',
+    app: '1.8.0',
+    cambios: [
+      'Los proyectos del lienzo se dibujan con diagramas: cómo se relacionan sus piezas, el camino principal y sus datos.',
+      'Cada tipo de pieza tiene su color (componente, datos, persona, servicio externo, cola) y Ergo coloca todo siguiendo las flechas.',
+      'Los cambios del agente en el panel derecho, en una lista compacta y separada del chat.',
+    ],
+  },
+  {
     version: '1.7.0',
     fecha: '2026-12-04',
     app: '1.7.0',

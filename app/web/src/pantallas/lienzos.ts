@@ -155,26 +155,31 @@ export function pantallaLienzos(ctx: Contexto, id?: string): Pantalla {
   function pintarPanel(abrir: boolean) {
     panelAbierto = abrir && lista.length > 0;
     if (!panelAbierto) return ctx.panel(null);
-    const cuerpo = el('div', { clase: 'agenda-panel novedades-lienzo' },
-      el('h2', null, 'Cambios del agente'),
-      el('div', { clase: 'resumen' }, 'Lo ha hecho una sesión de Claude fuera de Ergo. Lo nuevo está marcado en el lienzo.'),
-      lista.map((n) => el('div', { clase: 'nov' },
-        el('span', { clase: 'r' }, n.resumen),
-        el('span', { clase: 'c' }, haceTiempo(n.creado)),
-        el('div', { clase: 'b' },
-          n.ids.length ? boton('Ver', { tipo: 'secundario', alPulsar: () => vista.enfocarVarios(n.ids) }) : null,
-          boton('Vale', { tipo: 'secundario', alPulsar: () => api.novedadVista(n.id) }),
-          boton('Deshacer', {
-            tipo: 'peligro',
-            alPulsar: async () => {
-              if (!(await confirmar('¿Deshacer este cambio?', 'Lo que tocó el agente vuelve a estar como antes. Si después lo has cambiado tú, también se pierde ese cambio.', 'Deshacer'))) return;
-              await api.deshacerNovedad(n.id);
-              aviso('Deshecho.');
-            },
-          })))),
-      el('div', { style: 'display:flex;gap:8px;padding-top:12px' },
-        boton('Marcar todo como revisado', { tipo: 'secundario', alPulsar: () => api.novedadesVistas(lid) })));
-    ctx.panel(cuerpo, 'agenda');
+    // lista compacta, como un panel de escritorio: una fila por cambio, con sus acciones en iconos
+    const cuerpo = el('div', { clase: 'novedades-lienzo' },
+      el('div', { clase: 'cabecera-panel', title: 'Lo ha hecho una sesión de Claude fuera de Ergo. Lo nuevo está marcado en el lienzo.' },
+        'Cambios del agente',
+        el('span', { clase: 'cuenta' }, String(lista.length)),
+        el('span', { clase: 'derecha' }, botonIcono('doble-check', 'Marcar todo como revisado', { alPulsar: () => api.novedadesVistas(lid) }))),
+      lista.map((n) => {
+        const fila = el('div', { clase: 'nov', title: n.resumen },
+          el('div', { clase: 'txt' },
+            el('span', { clase: 'r' }, n.resumen),
+            el('span', { clase: 'c' }, haceTiempo(n.creado))),
+          el('div', { clase: 'b' },
+            n.ids.length ? botonIcono('ojo', 'Ver en el lienzo', { alPulsar: () => vista.enfocarVarios(n.ids) }) : null,
+            botonIcono('check', 'Revisado', { alPulsar: () => api.novedadVista(n.id) }),
+            botonIcono('deshacer', 'Deshacer este cambio', {
+              alPulsar: async () => {
+                if (!(await confirmar('¿Deshacer este cambio?', 'Lo que tocó el agente vuelve a estar como antes. Si después lo has cambiado tú, también se pierde ese cambio.', 'Deshacer'))) return;
+                await api.deshacerNovedad(n.id);
+                aviso('Deshecho.');
+              },
+            })));
+        if (n.ids.length) fila.addEventListener('dblclick', () => vista.enfocarVarios(n.ids));
+        return fila;
+      }));
+    ctx.panel(cuerpo);
   }
   cargarNovedades();
 
