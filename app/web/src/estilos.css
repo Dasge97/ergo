@@ -121,6 +121,11 @@ svg.icono.i16 { width: 16px; height: 16px; }
 .cuerpo { display: grid; grid-template-columns: 232px 1px minmax(0, 1fr) 1px 380px; min-height: 0; }
 .cuerpo.sin-panel { grid-template-columns: 232px 1px minmax(0, 1fr) 0 0; }
 .cuerpo.sin-panel .panel-derecho, .cuerpo.sin-panel .separador.dcha { display: none; }
+/* el centro siempre en su columna, aunque se escondan la barra lateral o el panel */
+.cuerpo > .centro { grid-column: 3; }
+.cuerpo.sin-lateral { grid-template-columns: 0 0 minmax(0, 1fr) 1px 380px; }
+.cuerpo.sin-lateral.sin-panel { grid-template-columns: 0 0 minmax(0, 1fr) 0 0; }
+.cuerpo.sin-lateral .lateral, .cuerpo.sin-lateral > .separador:not(.dcha) { display: none; }
 .separador { background: var(--t-borde); }
 
 /* ---------- barra lateral ---------- */
@@ -298,6 +303,15 @@ select.campo:focus { padding: 0 3px 0 7px; }
 .chat-caja:focus-within { border-color: var(--t-acento); }
 .chat-caja textarea { border: 0; outline: none; background: none; resize: none; min-height: 40px; max-height: 160px; color: var(--t-texto); padding: 0; }
 .chat-caja textarea::placeholder { color: var(--t-texto-sec); }
+.chat-pie { display: flex; align-items: center; margin: 0 -4px -4px; }
+.chat-adjuntos, .burbuja-adjuntos { display: flex; flex-wrap: wrap; gap: 4px; }
+.burbuja-adjuntos { margin-top: 6px; }
+.adjunto { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 22px; padding: 0 4px 0 6px; border: 1px solid var(--t-borde); border-radius: var(--t-radio); background: var(--t-panel); font-size: var(--t-fs-peq); color: var(--t-texto); }
+.adjunto svg { width: 12px; height: 12px; flex: none; color: var(--t-texto-sec); }
+.adjunto .t { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adjunto .quitar { display: inline-flex; border: 0; background: none; padding: 2px; border-radius: 3px; color: var(--t-texto-sec); cursor: default; }
+.adjunto .quitar:hover { background: var(--t-hover); color: var(--t-texto); }
+.chat.soltando .chat-caja { border-color: var(--t-acento); border-style: dashed; }
 .chat-caja .ayuda { font-family: var(--t-mono); font-size: var(--t-fs-mini); color: var(--t-texto-sec); }
 .chat-aviso { padding: 16px 12px; color: var(--t-texto-sec); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .sugerencia { border: 0; background: none; padding: 0; color: var(--t-texto-sec); font-family: var(--t-mono); font-size: var(--t-fs-peq); cursor: default; text-align: left; }

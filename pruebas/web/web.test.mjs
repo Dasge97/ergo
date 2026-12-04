@@ -258,6 +258,16 @@ test('lienzos: doble clic en un hueco crea un texto', async () => {
   await esperar(async () => (await s.api('GET', `/api/lienzos/${lz.id}`)).elementos.some((e) => e.datos.texto === 'Nota del lienzo'));
 });
 
+test('lienzos: «Ver solo el lienzo» esconde los dos paneles y los vuelve a poner', async () => {
+  const antes = (await p.locator('.lz-area').boundingBox()).width;
+  await p.click('.herramientas [aria-label^="Ver solo el lienzo"]');
+  await p.waitForSelector('.cuerpo.sin-panel.sin-lateral');
+  assert.equal(await p.locator('.lateral').isVisible(), false);
+  await esperar(async () => (await p.locator('.lz-area').boundingBox()).width > antes + 200);
+  await p.keyboard.press('Control+Shift+F');
+  await esperar(async () => !(await p.$('.cuerpo.sin-panel')) && !(await p.$('.cuerpo.sin-lateral')));
+});
+
 test('lienzos: lo que escribe otra sesión en un proyecto aparece en su tarjeta sin recargar', async () => {
   await s.api('POST', '/mcp', {
     jsonrpc: '2.0', id: 9, method: 'tools/call',

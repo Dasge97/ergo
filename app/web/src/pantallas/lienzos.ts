@@ -6,7 +6,7 @@ import { el, menu, aviso, botonIcono, separadorBarra, rotular, confirmar, pedirT
 import { estado, cargarComunes } from '../estado';
 import { editarProyecto } from '../dialogos';
 import { haceTiempo } from '../fechas';
-import { navegar, type Contexto, type Pantalla } from '../marco';
+import { navegar, soloContenido, type Contexto, type Pantalla } from '../marco';
 import { VistaLienzo } from '../lienzo/vista';
 import { api, type Novedad, type Tarjeta } from '../lienzo/api';
 
@@ -72,6 +72,7 @@ export function pantallaLienzos(ctx: Contexto, id?: string): Pantalla {
   novedades.classList.add('oculto');
   novedades.addEventListener('click', () => pintarPanel(true));
   const indice = botonIcono('buscar', 'Índice del lienzo', { atajo: 'Ctrl+F', alPulsar: () => vista.accion('indice') });
+  const solo = botonIcono('maximizar', 'Ver solo el lienzo: esconde o vuelve a poner los paneles', { atajo: 'Ctrl+Mayús+F', alPulsar: soloContenido });
   botones.indice = indice;
   const mas = botonIcono('abajo', 'Más opciones del lienzo');
   mas.addEventListener('click', () => menu([
@@ -101,6 +102,7 @@ export function pantallaLienzos(ctx: Contexto, id?: string): Pantalla {
     separadorBarra(),
     novedades,
     indice,
+    solo,
     mas,
   );
 

@@ -102,6 +102,16 @@ test('chat: cambiar de modelo mantiene la conversación', async () => {
   assert.equal((await ventana.evaluate(() => window.organizador.chat.historial())).modelo, 'sonnet');
 });
 
+test('chat: un archivo adjunto llega al agente y lo lee', async () => {
+  await ventana.setInputFiles('.chat input[type=file]', { name: 'clave.txt', mimeType: 'text/plain', buffer: Buffer.from('La palabra secreta es GIRASOL-42.') });
+  await ventana.waitForSelector('.chat-adjuntos .adjunto >> text=clave.txt');
+  await ventana.fill('.chat textarea', '¿Qué palabra secreta pone en el archivo? Responde solo la palabra.');
+  await ventana.press('.chat textarea', 'Enter');
+  await ventana.waitForSelector('.burbuja .adjunto >> text=clave.txt');
+  await esperar(async () => !(await ventana.evaluate(() => window.organizador.chat.historial())).ocupado && (await ventana.locator('.respuesta:not(.error):not(.sistema)').count()) >= 4);
+  assert.match((await ventana.locator('.respuesta:not(.error):not(.sistema)').last().textContent()) ?? '', /GIRASOL-42/);
+});
+
 test('Mayús + F2: guarda en la bandeja y el clasificador deja una propuesta', async () => {
   await new Promise((ok) => execFile('powershell', ['-NoProfile', '-Command', 'Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait("+{F2}")'], ok));
   const rapida = await esperar(async () => app.windows().find((w) => w.url().endsWith('rapido.html')), 10_000);

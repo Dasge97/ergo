@@ -248,7 +248,7 @@ manejar('colores', ({ fondo, texto }) => {
   if (/^#[0-9a-f]{6}$/i.test(fondo) && /^#[0-9a-f]{6}$/i.test(texto)) ventana?.setTitleBarOverlay({ color: fondo, symbolColor: texto, height: 36 });
 });
 manejar('apuntar-rapido', () => abrirRapida());
-manejar('chat-enviar', (texto) => agente.enviar(texto));
+manejar('chat-enviar', (texto, adjuntos) => agente.enviar(texto, adjuntos));
 manejar('chat-nueva', () => agente.nueva());
 manejar('chat-modelo', (m) => agente.cambiarModelo(m));
 manejar('chat-historial', () => agente.historial());

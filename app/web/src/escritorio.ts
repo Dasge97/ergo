@@ -3,7 +3,7 @@
 export type Modelo = 'haiku' | 'sonnet' | 'opus';
 export type EventoChat =
   | { t: 'estado'; ocupado: boolean; modelo: Modelo; arrancado: boolean }
-  | { t: 'usuario'; texto: string }
+  | { t: 'usuario'; texto: string; adjuntos?: string[] }
   | { t: 'texto'; delta: string }
   | { t: 'herramienta'; nombre: string }
   | { t: 'fin'; texto: string; turno: string; ms: number }
@@ -14,6 +14,13 @@ export interface MensajeChat {
   de: 'yo' | 'agente' | 'sistema' | 'error';
   texto: string;
   turno?: string;
+  adjuntos?: string[];
+}
+
+// Un archivo adjunto al chat: la aplicación lo guarda en la carpeta del agente y le pasa la ruta
+export interface Adjunto {
+  nombre: string;
+  datos: Uint8Array;
 }
 
 export interface EstadoEscritorio {
@@ -43,7 +50,7 @@ export interface Escritorio {
   colores(c: { fondo: string; texto: string }): Promise<void>;
   apuntarRapido(): Promise<void>;
   chat: {
-    enviar(texto: string): Promise<void>;
+    enviar(texto: string, adjuntos?: Adjunto[]): Promise<void>;
     nueva(): Promise<void>;
     modelo(m: Modelo): Promise<void>;
     historial(): Promise<{ mensajes: MensajeChat[]; modelo: Modelo; ocupado: boolean }>;

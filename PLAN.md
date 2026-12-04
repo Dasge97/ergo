@@ -348,6 +348,16 @@ las piezas de un proyecto, más parecido a un diagrama de Mermaid. Código en `a
 | Actualizar | Igual que las plantillas: cada pieza guarda su clave, se cambia en su sitio y lo puesto a mano no se toca. Lo último que se mandó se guarda en `proyectos.diagramas` y `organizador_lienzo_leer` lo enseña para poder cambiarlo |
 | Herramientas | `organizador_lienzo_diagramas` (cómo se escriben) y `organizador_lienzo_representar`. `plantillas.js` y `organizador_lienzo_plantillas` desaparecen; la columna `proyectos.plantilla` queda sin uso |
 
+## Lienzo más amplio y adjuntos en el chat (4-12-2026, versión 1.8.1)
+
+| Tema | Decisión |
+|---|---|
+| Tarjeta de proyecto | Un proyecto es una caja grande y abierta: nace de 2400 × 1600 y, al dibujarlo, deja 800 px libres a la derecha y abajo. Nunca encoge sola (`TARJETA` en `lienzos.js`) |
+| Separación | 1500 px entre tarjetas. Al crecer una tarjeta, lo que tiene a su derecha se corre junto |
+| Nombre de lejos | Con el lienzo por debajo del 60 %, cada tarjeta enseña su nombre encima, a 26 px en pantalla con cualquier zoom |
+| Paneles | «Ver solo el lienzo» (botón en la barra del lienzo y Ctrl+Mayús+F) esconde la barra lateral y el panel derecho. Ctrl+B, solo la barra lateral. Se recuerda |
+| Adjuntos del chat | Clip, arrastrar o pegar. Hasta 8 archivos de 30 MB. La aplicación los guarda en la carpeta del agente (`adjuntos/`, se borran al día) y le pasa las rutas; el agente los lee con Read, que entiende fotos, PDF y texto. No se suben al servidor |
+
 ## Puntos abiertos
 
 1. **Mayús + F2** deja de funcionar en otros programas mientras la aplicación esté abierta. En

@@ -40,6 +40,9 @@ const corto = (s, n = 40) => {
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 };
 
+// Un proyecto es una caja grande y abierta: nace con sitio de sobra y deja mucho hueco con lo que tiene al lado
+export const TARJETA = { w: 2400, h: 1600, libre: 800, separacion: 1500 };
+
 export const cabeceraDe = (e) => (e?.proyecto ? CABECERA_PROYECTO : CABECERA);
 
 const CLAVE_OK = /^plantilla:[A-Za-z0-9_:.-]{1,100}$/;
@@ -112,7 +115,7 @@ function medidas(tipo, datos, proyecto) {
     case 'lista':
       return { w: 320, h: (datos.items || []).reduce((n, t) => n + lineas(t, 32), 0) * 26 + 28 || 54 };
     case 'conjunto':
-      return proyecto ? { w: 520, h: 400 } : { w: 480, h: 280 };
+      return proyecto ? { w: TARJETA.w, h: TARJETA.h } : { w: 480, h: 280 };
     case 'punto':
       return { w: 16, h: 16 };
     default:
@@ -399,7 +402,7 @@ export class Lienzos {
   }
 
   // Sitio libre para un elemento nuevo: debajo de lo último de la caja, o a la derecha de todo en la raíz
-  colocar(lid, padre) {
+  colocar(lid, padre, tarjeta = false) {
     const m = this.mapa(lid);
     const hermanos = m.hijos(padre);
     if (padre) {
@@ -409,7 +412,7 @@ export class Lienzos {
     }
     if (!hermanos.length) return { x: 0, y: 0 };
     return {
-      x: Math.max(...hermanos.map((h) => h.x + h.w)) + 80,
+      x: Math.max(...hermanos.map((h) => h.x + h.w)) + (tarjeta || hermanos.some((h) => h.proyecto) ? TARJETA.separacion : 80),
       y: Math.min(...hermanos.map((h) => h.y)),
     };
   }
@@ -472,7 +475,7 @@ export class Lienzos {
     if (num(d.x) && num(d.y)) {
       e.x = d.x;
       e.y = d.y;
-    } else Object.assign(e, this.colocar(lid, padre));
+    } else Object.assign(e, this.colocar(lid, padre, !!proyecto));
     this.encajar(e);
     this.guardar(e);
     const fila = this.elemento(e.id);
@@ -1339,18 +1342,19 @@ export class Lienzos {
     const cardAhora = m.porId.get(tarjeta.id);
     let abajo = fondo;
     for (const h of m.hijos(card.id)) if (!h.datos.clave) abajo = Math.max(abajo, h.y + h.h);
-    const anchoCard = Math.max(ancho + 2 * MARGEN, ...m.hijos(card.id).map((h) => h.x + h.w + MARGEN));
-    this.actualizarElemento(lid, card.id, { w: anchoCard, h: abajo + MARGEN }, eventos);
+    // la tarjeta no se ajusta a lo dibujado: queda grande, con sitio libre a la derecha y abajo, y nunca encoge
+    const anchoCard = Math.max(cardAhora.w, TARJETA.w, ancho + 2 * MARGEN + TARJETA.libre, ...m.hijos(card.id).map((h) => h.x + h.w + TARJETA.libre));
+    const altoCard = Math.max(cardAhora.h, TARJETA.h, abajo + MARGEN + TARJETA.libre);
+    this.actualizarElemento(lid, card.id, { w: anchoCard, h: altoCard }, eventos);
 
     // lo que hay a la derecha en el lienzo y ahora quedaría debajo de la tarjeta, se aparta
     if (!cardAhora.padre) {
       m = this.mapa(lid);
       const r = m.porId.get(card.id);
-      for (const e of m.hijos(null)) {
-        if (e.id === r.id || e.x < r.x) continue;
-        const choca = e.x < r.x + r.w && e.x + e.w > r.x && e.y < r.y + r.h && e.y + e.h > r.y;
-        if (choca) this.actualizarElemento(lid, e.id, { x: r.x + r.w + 80 }, eventos);
-      }
+      // todo lo que está a su derecha (a su altura) se corre junto, para dejar la separación entre proyectos
+      const derecha = m.hijos(null).filter((e) => e.id !== r.id && e.x >= r.x && e.y < r.y + r.h && e.y + e.h > r.y);
+      const falta = derecha.length ? r.x + r.w + TARJETA.separacion - Math.min(...derecha.map((e) => e.x)) : 0;
+      if (falta > 0) for (const e of derecha) this.actualizarElemento(lid, e.id, { x: e.x + falta }, eventos);
     }
     this.tocar(lid);
     return { lienzo: lid, tarjeta: card.id, diagramas: d.diagramas.map((x) => x.clave), piezas: vistas.size };

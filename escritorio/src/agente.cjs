@@ -14,6 +14,8 @@ const sesion = require('./sesion.cjs');
 const INACTIVIDAD = 30 * 60_000;
 const MAX_TURNOS = 40;
 const TIEMPO_MENSAJE = 4 * 60_000;
+// archivos adjuntos al chat: se guardan en la carpeta del agente y el agente los lee con Read (fotos, PDF, texto)
+const ADJUNTOS = { max: 8, tamano: 30 * 1024 * 1024 };
 // todas las herramientas del MCP organizador (con el token de propuesta, nada se guarda sin confirmar)
 const HERRAMIENTAS_MCP = ['mcp__organizador'];
 
@@ -173,13 +175,45 @@ class Agente extends EventEmitter {
     this.estadoActual();
   }
 
-  async enviar(texto) {
+  // Guarda los adjuntos de un mensaje en la carpeta del agente. Devuelve [{ nombre, ruta }].
+  guardarAdjuntos(adjuntos) {
+    const lista = Array.isArray(adjuntos) ? adjuntos : [];
+    if (!lista.length) return [];
+    if (lista.length > ADJUNTOS.max) throw new Error(`Como mucho ${ADJUNTOS.max} archivos por mensaje.`);
+    const base = path.join(app.getPath('userData'), 'agente', 'adjuntos');
+    // los de hace más de un día se borran
+    try {
+      for (const d of fs.readdirSync(base)) {
+        const r = path.join(base, d);
+        if (Date.now() - fs.statSync(r).mtimeMs > 86_400_000) fs.rmSync(r, { recursive: true, force: true });
+      }
+    } catch {
+      /* aún no hay carpeta */
+    }
+    const dir = path.join(base, `${Date.now()}-${crypto.randomBytes(3).toString('hex')}`);
+    fs.mkdirSync(dir, { recursive: true });
+    const usados = new Set();
+    return lista.map((a) => {
+      const datos = Buffer.from(a?.datos ?? []);
+      if (datos.length > ADJUNTOS.tamano) throw new Error(`«${a.nombre}» pasa de 30 MB.`);
+      let nombre = path.basename(String(a?.nombre || 'archivo')).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(0, 120) || 'archivo';
+      while (usados.has(nombre.toLowerCase())) nombre = `_${nombre}`;
+      usados.add(nombre.toLowerCase());
+      const ruta = path.join(dir, nombre);
+      fs.writeFileSync(ruta, datos);
+      return { nombre, ruta };
+    });
+  }
+
+  async enviar(texto, adjuntos) {
     texto = String(texto ?? '').trim();
-    if (!texto) return;
+    if (!texto && !(Array.isArray(adjuntos) && adjuntos.length)) return;
     if (this.ocupado) throw new Error('El agente todavía está respondiendo al mensaje anterior.');
     this.ocupado = true;
     this.estadoActual();
     try {
+      const archivos = this.guardarAdjuntos(adjuntos);
+      if (!texto) texto = archivos.length === 1 ? 'Mira el archivo adjunto.' : 'Mira los archivos adjuntos.';
       const ctx = await this.contexto();
       if (this.proceso && (huella(ctx) !== this.huella || this.turnos >= MAX_TURNOS)) {
         const motivo = this.turnos >= MAX_TURNOS ? 'La conversación era muy larga: empieza una nueva.' : 'Han cambiado los proyectos, los tipos o las reglas: conversación nueva con los datos al día.';
@@ -191,8 +225,9 @@ class Agente extends EventEmitter {
       await this.arrancar(ctx);
       const { turno } = await sesion.api('POST', '/api/chat/turno');
       this.turnos++;
-      this.mensajes.push({ de: 'yo', texto });
-      this.emitir({ t: 'usuario', texto });
+      const nombres = archivos.map((a) => a.nombre);
+      this.mensajes.push({ de: 'yo', texto, adjuntos: nombres });
+      this.emitir({ t: 'usuario', texto, adjuntos: nombres });
       this.espera = {
         turno, texto: '', inicio: Date.now(),
         tiempo: setTimeout(() => {
@@ -201,7 +236,10 @@ class Agente extends EventEmitter {
           this.emitir({ t: 'error', mensaje: 'El agente ha tardado demasiado. Vuelve a enviar el mensaje.' });
         }, TIEMPO_MENSAJE),
       };
-      this.proceso.stdin.write(JSON.stringify({ type: 'user', message: { role: 'user', content: texto } }) + '\n');
+      const contenido = archivos.length
+        ? `${texto}\n\nArchivos adjuntos (léelos con Read antes de responder; los PDF largos, por páginas):\n${archivos.map((a) => `- ${a.nombre}: ${a.ruta}`).join('\n')}`
+        : texto;
+      this.proceso.stdin.write(JSON.stringify({ type: 'user', message: { role: 'user', content: contenido } }) + '\n');
     } catch (e) {
       this.terminarMensaje();
       this.emitir({ t: 'error', mensaje: e.message });

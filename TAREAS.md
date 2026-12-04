@@ -158,9 +158,13 @@ Decisiones en PLAN.md, «Lienzos dentro de Ergo».
 - [x] 13.3 Panel derecho: «Cambios del agente» como lista compacta con iconos y una línea que lo separa del chat.
 - [x] 13.4 Publicar la 1.8.0 y volver a dibujar los proyectos principales del usuario con diagramas.
 
-## Pendiente, cuando se cierre el formato de los diagramas y cómo los hace el agente
+## Fase 14 - Lienzo más amplio y adjuntos en el chat
 
-- [ ] Al ver un lienzo, poder esconder la barra lateral del menú y el panel del agente para ver el lienzo entero.
+- [x] 14.1 Tarjetas de proyecto grandes, con sitio libre, y 1500 px de separación entre proyectos.
+- [x] 14.2 Nombre del proyecto grande encima de su tarjeta con el lienzo alejado.
+- [x] 14.3 Esconder la barra lateral y el panel del agente («Ver solo el lienzo», Ctrl+Mayús+F; Ctrl+B).
+- [x] 14.4 Archivos adjuntos en el chat (fotos, PDF, texto), leídos por el agente.
+- [x] 14.5 Publicar la 1.8.1 y volver a dibujar los proyectos con las tarjetas nuevas.
 
 ## Más adelante, fuera de la primera versión
 

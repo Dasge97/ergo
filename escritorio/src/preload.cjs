@@ -12,7 +12,7 @@ if (origen && location.origin === origen) {
     colores: (c) => ipcRenderer.invoke('colores', c),
     apuntarRapido: () => ipcRenderer.invoke('apuntar-rapido'),
     chat: {
-      enviar: (texto) => ipcRenderer.invoke('chat-enviar', texto),
+      enviar: (texto, adjuntos) => ipcRenderer.invoke('chat-enviar', texto, adjuntos),
       nueva: () => ipcRenderer.invoke('chat-nueva'),
       modelo: (m) => ipcRenderer.invoke('chat-modelo', m),
       historial: () => ipcRenderer.invoke('chat-historial'),

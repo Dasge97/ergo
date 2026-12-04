@@ -73,6 +73,7 @@ let resumen: Hoy | null = null;
 let pendientesChat = 0;
 let sincronizado = Date.now();
 let panelVisible = localStorage.getItem('panel') !== 'no';
+let lateralVisible = localStorage.getItem('lateral') !== 'no';
 const zonas = {} as {
   lateral: HTMLElement; pestanas: HTMLElement; herramientas: HTMLElement; contenido: HTMLElement; cuerpo: HTMLElement;
   panelArriba: HTMLElement; panel: HTMLElement; estado: Record<'conexion' | 'agente' | 'revisar' | 'seleccion' | 'sinc' | 'version', HTMLElement>; buscar: HTMLInputElement;
@@ -299,7 +300,9 @@ function menusTitulo(): Record<string, () => EntradaMenu[]> {
       { texto: 'Lienzos', atajo: 'Ctrl+4', fn: () => navegar('/lienzos') },
       { texto: 'Todos los proyectos', fn: () => navegar('/proyectos') },
       '-',
+      { texto: 'Barra lateral', atajo: 'Ctrl+B', marcada: lateralVisible, fn: alternarLateral },
       { texto: 'Panel derecho', atajo: 'Ctrl+J', marcada: panelVisible, fn: alternarPanel },
+      { texto: 'Solo el contenido', atajo: 'Ctrl+Mayús+F', marcada: !panelVisible && !lateralVisible, fn: soloContenido },
       { texto: 'Tema', sub: () => (['sistema', 'claro', 'oscuro'] as const).map((t) => ({ texto: t === 'sistema' ? 'Como Windows' : t === 'claro' ? 'Claro' : 'Oscuro', marcada: tema() === t, fn: () => ponerTema(t) })) },
       '-',
       { texto: 'Ajustes', atajo: 'Ctrl+,', fn: () => navegar('/ajustes') },
@@ -359,6 +362,18 @@ function alternarPanel() {
   localStorage.setItem('panel', panelVisible ? 'si' : 'no');
   zonas.cuerpo.classList.toggle('sin-panel', !panelVisible);
 }
+function alternarLateral() {
+  lateralVisible = !lateralVisible;
+  localStorage.setItem('lateral', lateralVisible ? 'si' : 'no');
+  zonas.cuerpo.classList.toggle('sin-lateral', !lateralVisible);
+}
+// Esconde la barra lateral y el panel derecho a la vez (para ver un lienzo entero); otra vez, los vuelve a poner
+export function soloContenido() {
+  const solo = !panelVisible && !lateralVisible;
+  if (panelVisible !== solo) alternarPanel();
+  if (lateralVisible !== solo) alternarLateral();
+}
+
 async function salir() {
   const esc = escritorio();
   try {
@@ -382,6 +397,8 @@ function teclas(e: KeyboardEvent) {
   if (ctrl && k === 'n') return (e.preventDefault(), nuevaTarea());
   if (ctrl && k === 'w') return (e.preventDefault(), cerrarPestana(claveDe(location.pathname)));
   if (ctrl && k === 'j') return (e.preventDefault(), alternarPanel());
+  if (ctrl && !e.shiftKey && k === 'b') return (e.preventDefault(), alternarLateral());
+  if (ctrl && e.shiftKey && k === 'f') return (e.preventDefault(), soloContenido());
   if (ctrl && k === 'l') return (e.preventDefault(), panelVisible || alternarPanel(), chat.enfocar());
   if (ctrl && e.key === ',') return (e.preventDefault(), navegar('/ajustes'));
   if (ctrl && !escribiendo && ['1', '2', '3', '4'].includes(e.key)) {
@@ -400,7 +417,7 @@ export function montarMarco(raiz: HTMLElement) {
   zonas.contenido = el('div', { clase: 'contenido' });
   zonas.panelArriba = el('div', { clase: 'panel-arriba' });
   zonas.panel = el('aside', { clase: 'panel-derecho', 'aria-label': 'Detalles y agente' }, zonas.panelArriba, chat.raiz);
-  zonas.cuerpo = el('div', { clase: `cuerpo${panelVisible ? '' : ' sin-panel'}` },
+  zonas.cuerpo = el('div', { clase: `cuerpo${panelVisible ? '' : ' sin-panel'}${lateralVisible ? '' : ' sin-lateral'}` },
     zonas.lateral, el('div', { clase: 'separador' }),
     el('main', { clase: 'centro' }, el('div', { clase: 'fila-pestanas' }, zonas.pestanas, zonas.herramientas), zonas.contenido),
     el('div', { clase: 'separador dcha' }), zonas.panel);

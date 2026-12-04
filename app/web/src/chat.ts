@@ -1,5 +1,5 @@
 // Panel del agente (parte baja del panel derecho). El agente corre en la aplicación de escritorio.
-import { el, vaciar, aviso, menu, boton } from './ui';
+import { el, vaciar, aviso, menu, boton, botonIcono, icono } from './ui';
 import { get, escuchar } from './api';
 import { escritorio, type MensajeChat, type Modelo } from './escritorio';
 import { revisarPropuestas } from './propuestas';
@@ -88,7 +88,55 @@ export function crearChat() {
 
   const mensajes = el('div', { clase: 'chat-mensajes', 'aria-live': 'polite' });
   const texto = el('textarea', { placeholder: 'Escribe lo que quieras apuntar o preguntar', 'aria-label': 'Mensaje para el agente', title: 'Intro envía · Mayús+Intro, salto de línea', rows: 2 });
-  const entradaChat = el('div', { clase: 'chat-entrada' }, el('div', { clase: 'chat-caja' }, texto));
+  // archivos adjuntos (fotos, PDF, texto…): con el clip, arrastrándolos al chat o pegándolos
+  const MAX_ADJUNTOS = 8;
+  const MAX_TAMANO = 30 * 1024 * 1024;
+  let adjuntos: File[] = [];
+  const listaAdjuntos = el('div', { clase: 'chat-adjuntos oculto' });
+  const elegir = el('input', { type: 'file', multiple: true, clase: 'oculto', 'aria-hidden': 'true', tabindex: '-1' }) as HTMLInputElement;
+  const pintarAdjuntos = () => {
+    vaciar(listaAdjuntos, adjuntos.map((f, i) => el('span', { clase: 'adjunto', title: f.name },
+      icono('clip'), el('span', { clase: 't' }, f.name),
+      el('button', { type: 'button', clase: 'quitar', 'aria-label': `Quitar ${f.name}`, title: 'Quitar', on: { click: () => ((adjuntos = adjuntos.filter((_, j) => j !== i)), pintarAdjuntos()) } }, icono('x')))));
+    listaAdjuntos.classList.toggle('oculto', !adjuntos.length);
+  };
+  const anadirArchivos = (lista: Iterable<File>) => {
+    for (const f of lista) {
+      if (adjuntos.length >= MAX_ADJUNTOS) return aviso(`Como mucho ${MAX_ADJUNTOS} archivos por mensaje.`, 'error');
+      if (f.size > MAX_TAMANO) {
+        aviso(`«${f.name}» pasa de 30 MB.`, 'error');
+        continue;
+      }
+      adjuntos.push(f);
+    }
+    pintarAdjuntos();
+    texto.focus();
+  };
+  elegir.addEventListener('change', () => {
+    anadirArchivos(elegir.files ?? []);
+    elegir.value = '';
+  });
+  const clip = botonIcono('clip', 'Adjuntar archivos (fotos, PDF, texto…)', { alPulsar: () => elegir.click() });
+  const entradaChat = el('div', { clase: 'chat-entrada' }, el('div', { clase: 'chat-caja' }, listaAdjuntos, texto, el('div', { clase: 'chat-pie' }, clip, elegir)));
+  texto.addEventListener('paste', (e) => {
+    const archivos = [...(e.clipboardData?.files ?? [])];
+    if (!archivos.length) return;
+    e.preventDefault();
+    anadirArchivos(archivos);
+  });
+  raiz.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
+    e.preventDefault();
+    raiz.classList.add('soltando');
+  });
+  raiz.addEventListener('dragleave', (e) => !raiz.contains(e.relatedTarget as Node) && raiz.classList.remove('soltando'));
+  raiz.addEventListener('drop', (e) => {
+    raiz.classList.remove('soltando');
+    const archivos = [...(e.dataTransfer?.files ?? [])];
+    if (!archivos.length) return;
+    e.preventDefault();
+    anadirArchivos(archivos);
+  });
   vaciar(raiz, cab, mensajes, entradaChat);
 
   let burbuja: HTMLElement | null = null;
@@ -118,7 +166,10 @@ export function crearChat() {
         el('button', { type: 'button', clase: 'sugerencia', on: { click: () => ((texto.value = t), texto.focus()) } }, t)));
   }
   function respuesta(m: MensajeChat) {
-    if (m.de === 'yo') return el('div', { clase: 'burbuja' }, m.texto);
+    if (m.de === 'yo') {
+      return el('div', { clase: 'burbuja' }, m.texto,
+        m.adjuntos?.length ? el('div', { clase: 'burbuja-adjuntos' }, m.adjuntos.map((n) => el('span', { clase: 'adjunto', title: n }, icono('clip'), el('span', { clase: 't' }, n)))) : null);
+    }
     const r = el('div', { clase: `respuesta ${m.de === 'agente' ? '' : m.de}` }, m.de === 'agente' ? markdown(m.texto) : m.texto);
     if (m.de === 'agente' && m.turno) {
       r.dataset.turno = m.turno;
@@ -148,10 +199,14 @@ export function crearChat() {
 
   async function enviar() {
     const t = texto.value.trim();
-    if (!t || est.ocupado) return;
+    if ((!t && !adjuntos.length) || est.ocupado) return;
+    const archivos = adjuntos;
     texto.value = '';
+    adjuntos = [];
+    pintarAdjuntos();
     try {
-      await esc!.chat.enviar(t);
+      const datos = await Promise.all(archivos.map(async (f) => ({ nombre: f.name || 'archivo', datos: new Uint8Array(await f.arrayBuffer()) })));
+      await esc!.chat.enviar(t, datos);
     } catch (e: any) {
       aviso(e.message, 'error');
     }
@@ -175,7 +230,7 @@ export function crearChat() {
         break;
       case 'usuario':
         mensajes.querySelector('.chat-aviso')?.remove();
-        mensajes.append(respuesta({ de: 'yo', texto: ev.texto }));
+        mensajes.append(respuesta({ de: 'yo', texto: ev.texto, adjuntos: ev.adjuntos }));
         burbuja = null;
         abajo();
         break;

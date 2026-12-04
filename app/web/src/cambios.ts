@@ -13,6 +13,17 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '1.8.1',
+    fecha: '2026-12-04',
+    app: '1.8.1',
+    cambios: [
+      'Cada proyecto del lienzo es una caja grande con sitio libre, y entre un proyecto y otro hay mucha separación.',
+      'Con el lienzo alejado, el nombre de cada proyecto se ve grande encima de su tarjeta.',
+      'Botón «Ver solo el lienzo» (Ctrl+Mayús+F) para esconder la barra lateral y el panel del agente. La barra lateral sola, con Ctrl+B.',
+      'Al chat se le pueden pasar archivos (fotos, PDF, texto…) con el clip, arrastrándolos o pegándolos.',
+    ],
+  },
+  {
     version: '1.8.0',
     fecha: '2026-12-04',
     app: '1.8.0',

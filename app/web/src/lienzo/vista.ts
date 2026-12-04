@@ -615,6 +615,8 @@ export class VistaLienzo {
         : '<div class="tj-proximo vacio">Sin eventos próximos</div>';
       html += `<div class="tj-resumen"><ul>${tareas}${mas}${vacio}</ul>${prox}</div>`;
     }
+    // rótulo grande encima de la tarjeta: se ve con el lienzo alejado (mismo tamaño en pantalla con cualquier zoom)
+    html += `<div class="tj-rotulo" aria-hidden="true"><span class="punto"></span>${esc(d.nombre)}</div>`;
     return html + (tirador && !pleg ? '<div class="tirador" title="Cambiar tamaño"></div>' : '');
   }
 
@@ -704,6 +706,8 @@ export class VistaLienzo {
     }
     this.dibujarFlechas();
     this.mundo.style.transform = `translate(${this.cam.x}px, ${this.cam.y}px) scale(${this.cam.z})`;
+    this.mundo.style.setProperty('--z', String(this.cam.z));
+    this.area.classList.toggle('lejos', this.cam.z < 0.6);
     aplicarFondo(this.area, this.estiloLienzo, this.cam);
     this.zoomTxt.textContent = `${Math.round(this.cam.z * 100)} %`;
     this.area.classList.toggle('modo-flecha', this.modo === 'flecha');
@@ -2207,7 +2211,7 @@ export class VistaLienzo {
     } else if (ev.key === 'Enter' && this.sel.size === 1) {
       ev.preventDefault();
       this.editar([...this.sel][0]);
-    } else if (ctrl && k === 'f') {
+    } else if (ctrl && !ev.shiftKey && k === 'f') {
       ev.preventDefault();
       this.panelIndice.classList.remove('oculto');
       this.pintarIndice();

@@ -119,6 +119,10 @@
 .lz .el-conjunto.tarjeta { background: var(--e-fondo, var(--c-superficie)); border-top: 4px solid var(--c, var(--t-p4)); box-shadow: var(--sombra-1); }
 .lz .tj-cab { height: 38px; font-size: var(--e-tamano, 16px); }
 .lz .tj-cab .punto { width: 10px; height: 10px; }
+/* nombre del proyecto encima de su tarjeta cuando el lienzo está alejado: 26 px en pantalla con cualquier zoom */
+.lz .tj-rotulo { display: none; position: absolute; left: 0; bottom: 100%; margin-bottom: calc(10px / var(--z, 1)); align-items: center; gap: 0.35em; font-size: calc(26px / var(--z, 1)); font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--t-texto); pointer-events: none; }
+.lz .tj-rotulo .punto { width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--c, var(--t-p4)); flex: none; }
+.lz .lejos .el.tarjeta > .tj-rotulo { display: flex; }
 .lz .tj-estado { font-size: 11px; font-weight: 500; color: var(--c-texto-2); }
 .lz .tj-resumen { height: 128px; padding: 8px 12px 0; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--c-borde); font-size: 13px; overflow: hidden; cursor: default; }
 .lz .tj-resumen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
