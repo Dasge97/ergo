@@ -7,3 +7,6 @@ release/
 .env
 .env.*
 .vscode/
+
+# Permisos locales de Claude Code
+.claude/settings.local.json

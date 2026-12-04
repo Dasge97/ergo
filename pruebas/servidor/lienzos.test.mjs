@@ -271,3 +271,57 @@ test('imágenes: se suben al lienzo y solo se ven con sesión', async () => {
   assert.equal((await fetch(`${BASE}/imagenes/${archivo}`)).status, 401);
   assert.equal((await fetch(`${BASE}/imagenes/${archivo}`, { headers: { cookie } })).status, 200);
 });
+
+test('plantillas: dibujan un proyecto entero, se actualizan sin duplicar y no tocan lo puesto a mano', async () => {
+  const sin = await directo('organizador_lienzo_representar', { proyecto: 'pideya', contenido: { resumen: 'x' } });
+  assert.equal(sin.error, true);
+  assert.match(sin.texto, /aún no tiene plantilla/);
+  const mala = await directo('organizador_lienzo_representar', { proyecto: 'pideya', plantilla: 'software', contenido: { resumen: 'x', marketing: ['y'] } });
+  assert.equal(mala.error, true);
+  assert.match(mala.texto, /no tiene «marketing»/);
+  const larga = await directo('organizador_lienzo_representar', { proyecto: 'pideya', plantilla: 'software', contenido: { objetivos: Array.from({ length: 9 }, (_, i) => `o${i}`) } });
+  assert.match(larga.texto, /como mucho 6 elementos/);
+  const contenido = {
+    resumen: 'App para pedir comida sin esperar.',
+    objetivos: ['100 bares', 'Pago en la mesa'],
+    partes: [
+      { clave: 'web', nombre: 'Web', que_hace: 'Carta y carrito', estado: 'en marcha' },
+      { clave: 'api', nombre: 'API', que_hace: 'Pedidos y pagos', estado: 'hecho' },
+    ],
+    relaciones: [{ desde: 'web', hasta: 'api', texto: 'usa' }],
+    decisiones: ['Stripe para pagar'],
+    enlaces: [{ texto: 'Repositorio', url: 'https://example.com/repo' }],
+  };
+  const r = await directo('organizador_lienzo_representar', { proyecto: 'pideya', plantilla: 'software', contenido });
+  assert.equal(r.error, false, r.texto);
+  const de = async () => {
+    const d = (await api('GET', `/api/lienzos/${L.proyectos.id}`)).datos;
+    return { els: d.elementos, cxs: d.conexiones, piezas: d.elementos.filter((e) => e.datos.clave) };
+  };
+  let { els, cxs, piezas } = await de();
+  const nombres = piezas.filter((e) => e.tipo === 'conjunto').map((e) => e.datos.nombre);
+  assert.deepEqual(nombres.sort(), ['Decisiones', 'Enlaces', 'Objetivos', 'Partes', 'Resumen']);
+  const web = piezas.find((e) => e.datos.clave === 'plantilla:partes:web');
+  assert.equal(web.estilo.borde, 'azul');
+  assert.ok(cxs.some((c) => c.desde === web.id && c.texto === 'usa'));
+  const enlace = piezas.find((e) => e.datos.clave === 'plantilla:enlaces:0');
+  assert.equal(enlace.datos.enlace, 'https://example.com/repo');
+  // la lista que se puso a mano en Marketing sigue ahí
+  const total = piezas.length;
+  assert.ok(els.some((e) => e.tipo === 'lista' && !e.datos.clave && e.padre === T.mkPideya.id));
+  // otra vez, con menos: se actualiza en su sitio y lo que sobra se borra
+  const r2 = await directo('organizador_lienzo_representar', { proyecto: 'pideya', contenido: { resumen: 'App para pedir comida.', partes: contenido.partes.slice(0, 1) } });
+  assert.equal(r2.error, false, r2.texto);
+  ({ els, cxs, piezas } = await de());
+  assert.ok(piezas.length < total);
+  assert.equal(piezas.filter((e) => e.datos.clave === 'plantilla:resumen').length, 1);
+  assert.equal(piezas.find((e) => e.datos.clave === 'plantilla:resumen:texto').datos.texto, 'App para pedir comida.');
+  assert.equal(piezas.find((e) => e.datos.clave === 'plantilla:partes:web').id, web.id);
+  assert.ok(!piezas.some((e) => e.datos.clave === 'plantilla:decisiones'));
+  assert.ok(!cxs.some((c) => c.desde === web.id));
+  // cambiar de plantilla hay que pedirlo
+  const cambio = await directo('organizador_lienzo_representar', { proyecto: 'pideya', plantilla: 'negocio', contenido: { resumen: 'x' } });
+  assert.match(cambio.texto, /usa la plantilla «software»/);
+  const lista = await directo('organizador_lienzo_plantillas', {});
+  assert.match(lista.texto, /negocio: Negocio/);
+});

@@ -2,6 +2,7 @@
 // Token `directo`: lo que se apunta se guarda al momento, marcado como "apuntado por un agente".
 // Token `propuesta` (el chat de la aplicación): lo que se apunta queda como propuesta pendiente de confirmar.
 import { ErrorOrg, hoy, diaSemana } from './modelo.js';
+import { PLANTILLAS, textoPlantillas } from './plantillas.js';
 
 const P_APUNTE = {
   type: 'object',
@@ -190,6 +191,28 @@ const HERRAMIENTAS_LIENZO = [
     },
   },
   {
+    name: 'organizador_lienzo_plantillas',
+    description: 'Las plantillas para dibujar un proyecto entero en su tarjeta, con sus secciones y límites. Míralas antes de organizador_lienzo_representar.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'organizador_lienzo_representar',
+    description:
+      'Dibuja (o actualiza) un proyecto entero en su tarjeta con su plantilla: cada sección en su sitio fijo y con su aspecto fijo. ' +
+      'Úsala para «representa el proyecto X en el lienzo», en vez de añadir piezas sueltas. Si se vuelve a llamar, actualiza las mismas piezas sin duplicar. ' +
+      'Lo que no encaje en ninguna sección va en «notas». Lee antes la carpeta del proyecto si la hay. No copies tareas ni eventos: la tarjeta ya los enseña.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        proyecto: P_PROYECTO,
+        plantilla: { type: 'string', enum: Object.keys(PLANTILLAS), description: 'Obligatoria si el proyecto aún no tiene plantilla. Si ya tiene, se usa la suya' },
+        cambiar_plantilla: { type: 'boolean', description: 'Solo si el usuario quiere cambiar la plantilla que ya tiene el proyecto' },
+        contenido: { type: 'object', description: 'Una clave por sección de la plantilla (ver organizador_lienzo_plantillas). Textos cortos y claros' },
+      },
+      required: ['proyecto', 'contenido'],
+    },
+  },
+  {
     name: 'organizador_lienzo_crear',
     description: 'Crea un lienzo nuevo, vacío. Solo si el usuario lo pide.',
     inputSchema: { type: 'object', properties: { nombre: { type: 'string' } }, required: ['nombre'] },
@@ -204,6 +227,7 @@ const ESCRITURA_LIENZO = {
   organizador_lienzo_borrar: 'borrar',
   organizador_lienzo_tarjeta: 'tarjeta',
   organizador_lienzo_crear: 'crear_lienzo',
+  organizador_lienzo_representar: 'representar',
 };
 
 // Solo para el chat de la aplicación
@@ -343,13 +367,17 @@ export function crearMcp(modelo, alCambiar) {
       case 'organizador_lienzo_leer':
         return modelo.lienzos.leerAgente(args);
 
+      case 'organizador_lienzo_plantillas':
+        return textoPlantillas();
+
       case 'organizador_lienzo_anadir':
       case 'organizador_lienzo_conectar':
       case 'organizador_lienzo_editar':
       case 'organizador_lienzo_mover':
       case 'organizador_lienzo_borrar':
       case 'organizador_lienzo_tarjeta':
-      case 'organizador_lienzo_crear': {
+      case 'organizador_lienzo_crear':
+      case 'organizador_lienzo_representar': {
         const h = ESCRITURA_LIENZO[nombre];
         if (propuesta) {
           const p = proponer('lienzo', { herramienta: h, args });

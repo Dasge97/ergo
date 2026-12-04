@@ -13,6 +13,16 @@ export interface Version {
 
 export const CAMBIOS: Version[] = [
   {
+    version: '1.7.0',
+    fecha: '2026-12-04',
+    app: '1.7.0',
+    cambios: [
+      'Plantillas para dibujar un proyecto entero en su tarjeta del lienzo: Software, Negocio e Investigación o personal.',
+      'Cada sección va siempre en el mismo sitio y con el mismo aspecto. Pídele al agente «representa X en el lienzo».',
+      'Si se lo vuelves a pedir, actualiza lo que hay sin duplicar, y lo que pusiste tú a mano no se toca.',
+    ],
+  },
+  {
     version: '1.6.1',
     fecha: '2026-12-03',
     app: '1.6.1',

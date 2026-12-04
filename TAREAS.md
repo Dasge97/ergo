@@ -144,6 +144,13 @@ Decisiones en PLAN.md, «Lienzos dentro de Ergo».
 - [x] 11.4 Pantalla de carga al abrir Ergo.
 - [x] 11.5 Publicar la 1.6.0 (instalador, servidor y copia pública).
 
+## Fase 12 - Plantillas de proyecto en el lienzo
+
+- [x] 12.1 Tres plantillas (Software, Negocio, Investigación o personal) con secciones, límites y «Notas sueltas».
+- [x] 12.2 `organizador_lienzo_representar`: dibuja o actualiza por clave, sin duplicar ni tocar lo puesto a mano.
+- [x] 12.3 Reglas del agente y pruebas del servidor.
+- [x] 12.4 Publicar la 1.7.0 y dibujar los proyectos principales del usuario para verlo.
+
 ## Más adelante, fuera de la primera versión
 
 - Móvil.

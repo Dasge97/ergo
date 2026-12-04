@@ -320,6 +320,20 @@ escrito y no está ligado a nada, y el agente escribe sin confirmación.
 | Aplicación | Logo y versión, fila de actualizaciones en vivo, estado de este PC (conexión, Claude Code, MCP), abrir al iniciar Windows y enlace del instalador para otro PC |
 | Pantalla de carga | Ventana pequeña sin bordes en el centro con el logo y una barra. Se cierra cuando la web avisa de que está pintada (o 4 s después de cargar; como mucho 15 s). No sale si Ergo arranca escondido |
 
+## Plantillas de proyecto en el lienzo (4-12-2026, versión 1.7.0)
+
+Para que el agente no dibuje cada proyecto a su manera. Definidas en `app/server/plantillas.js`.
+
+| Tema | Decisión |
+|---|---|
+| Plantillas | Software (Resumen, Objetivos, Partes, Relaciones, Tecnología, Decisiones, Enlaces), Negocio (Resumen, Clientes, Qué les ofrece, Canales, Ingresos y costes, Métricas, Decisiones) e Investigación o personal (Objetivo, Hallazgos, Fuentes, Dudas abiertas, Decisiones). Todas terminan con «Notas sueltas», el único sitio libre |
+| Una por proyecto | Columna `proyectos.plantilla`. El agente la elige la primera vez (o pregunta); cambiarla pide `cambiar_plantilla` y se pregunta antes |
+| Herramientas | `organizador_lienzo_plantillas` (lista) y `organizador_lienzo_representar` (dibuja o actualiza). En el chat, como propuesta |
+| Límites | Textos cortos y un máximo de elementos por sección. Si se pasa, el servidor lo rechaza y dice qué resumir. Claves que no son de la plantilla, rechazadas |
+| Dibujo | Lo coloca el servidor: textos y partes a todo el ancho, el resto en dos columnas. Partes con borde por estado (verde hecho, azul en marcha, amarillo pendiente, gris parado). Relaciones como flechas entre partes |
+| Actualizar | Cada pieza guarda su clave (`plantilla:…`). Al repetir, se cambia en su sitio, lo que sobra se borra y lo puesto a mano no se toca (si quedaría debajo, baja por debajo de la plantilla) |
+| Sin tareas | Tareas y eventos no se copian: la tarjeta ya los enseña |
+
 ## Puntos abiertos
 
 1. **Mayús + F2** deja de funcionar en otros programas mientras la aplicación esté abierta. En
