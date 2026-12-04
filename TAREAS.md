@@ -156,7 +156,7 @@ Decisiones en PLAN.md, «Lienzos dentro de Ergo».
 - [x] 13.1 Lector de Mermaid con vocabulario fijo y colocación por capas (`diagramas.js`).
 - [x] 13.2 `organizador_lienzo_representar` con arquitectura, flujo y datos; `organizador_lienzo_diagramas` en lugar de las plantillas.
 - [x] 13.3 Panel derecho: «Cambios del agente» como lista compacta con iconos y una línea que lo separa del chat.
-- [ ] 13.4 Publicar la 1.8.0 y volver a dibujar los proyectos principales del usuario con diagramas.
+- [x] 13.4 Publicar la 1.8.0 y volver a dibujar los proyectos principales del usuario con diagramas.
 
 ## Pendiente, cuando se cierre el formato de los diagramas y cómo los hace el agente
 
